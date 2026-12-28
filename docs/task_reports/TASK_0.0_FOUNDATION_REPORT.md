@@ -1,5 +1,5 @@
 # Task 0.0 — Foundation report
-**Date:** 2026-12-28 · **Status:** Foundation prepared; public repository created and verified; owner review pending.
+**Date:** 2026-12-28 · **Status:** Foundation committed to public main and CI verified; owner review pending.
 
 ## Objective
 Formalize the chosen Observatory experience, development boundaries, public engineering record and initial project registry contract before production implementation.
@@ -12,11 +12,13 @@ Formalize the chosen Observatory experience, development boundaries, public engi
 ## Validation actually executed
 `node --version`: v24.24.0.
 `npm test`: 12 tests passed, 0 failed, 0 skipped. Coverage includes public record shape, duplicate IDs/slugs, required fields, enum and visual constraints, evidence provenance, unsafe URLs, route derivation and core document presence. JSON schema consistency check covers version and required root/project keys, not full third-party JSON Schema conformance.
-No browser QA, production build, deployment, remote CI, benchmark, or full WCAG audit was performed for this foundation. The CI definition targets Node 22; that runner is not yet verified.
+Remote foundation commit: [`b98961b`](https://github.com/tborkholder/the-observatory/commit/b98961b726591af81b9e80814d3c7ade31cf58a2). [GitHub Actions Foundation checks, run #1](https://github.com/tborkholder/the-observatory/actions/runs/52380768444): completed successfully. The Node 22 job ran `npm test`: 12 tests passed, 0 failed, 0 skipped. The runner warned that `actions/checkout@v4` and `actions/setup-node@v4` target deprecated Node 20 action runtimes; GitHub forced them to Node 24 and the job succeeded. Review supported action versions in task 0.1A.
+
+No browser QA, production build, deployment, benchmark, or full WCAG audit was performed for this foundation.
 
 ## Pending and limitations
 - Owner review/acceptance of proposed foundation and public content/license scope.
-- Public repository created at https://github.com/tborkholder/the-observatory; this foundation is intended to initialize it. Record remote foundation commit and CI results after synchronization.
+- Public repository created at https://github.com/tborkholder/the-observatory; initial foundation commit and CI run verified. Connector installation was confirmed scoped to this repository only.
 - Confirm public résumé/contact, claims, asset provenance, host and rollback before production release.
 - Initial validator does not verify factual accuracy, permissions, URL availability, asset rights or complete content sanitization. These are separate release acceptance steps.
 
