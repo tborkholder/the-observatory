@@ -63,7 +63,7 @@ docs/                     constitution, architecture, ADRs, specs, reports
 dist/                     generated; not committed
 ```
 
-Only the contract and initial checks are implemented in the foundation repository. The remaining directories are a forward structure, not a claim they exist yet.
+Task 0.1A implements content, contracts, static pages, styles, build and preview scripts, and tests. Components, the interactive chart, demos and public downloads remain future work. See [ADR 0004](../decisions/0004-browser-checks.md) for development tools.
 
 ## 5. Information architecture and URL contract
 | Route | Content | Non-JS behavior |
