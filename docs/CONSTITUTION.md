@@ -33,7 +33,7 @@ Initial public candidates (subject to individual publication review):
 - **Galaxy Engine** — company-owned, MIT-licensed source developed at Syscon International; link to the authorized public repository, explain its architecture and the owner's role. Cite release/source counts with the version, not an invented pass rate or adoption claim.
 - **Dashboard architecture** — case study of professional work; use original synthetic-data demonstrations, not the employer's proprietary code or configuration.
 - **Legacy simulator restoration** — explain problem, contribution, collaboration and outcome without private implementation details.
-- **Schlingbalm Factory** — original game design and simulation; playable independent demo when ready.
+- **Hoot & Co.** (current working title, formerly Schlingbalm Factory) — original game design and simulation; playable independent demo when ready.
 - **Yesterday After Dark** — media-production architecture and creative pipeline; publish only authorized original assets.
 - **Experimental Lab** — honest distinction between ideas, prototypes, work in progress and released software.
 - **AI Engineering** — a distinct collection of future portfolio projects, initially the AI Development Orchestrator, then dashboard builder, local AI workbench, AI-assisted game-design lab and media-production showcase.
