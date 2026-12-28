@@ -1,7 +1,7 @@
 import { readFileSync, mkdirSync, writeFileSync, rmSync, lstatSync } from 'node:fs';
 import { validateRegistry, projectPath } from '../src/contracts/validate-registry.mjs';
 import { origin, destinations } from '../src/content/site.mjs';
-import { render, sections } from '../src/pages/shell.mjs';
+import { escape, render, sections } from '../src/pages/shell.mjs';
 
 const read = path => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
 const registry = JSON.parse(read('content/registry.json'));
@@ -38,6 +38,9 @@ for (const { id, slug, links, evidence } of registry.projects) {
   }
 }
 
+// Compare HTML attributes to the same serialization used by the renderer.
+// The registry and HTTPS allowlist above must still match exactly as raw URLs.
+const reviewedAttributes = new Set([...reviewed].map(escape));
 const documents = render(registry.projects, studies);
 const routes = [...documents.keys()].filter(path => path !== '/404.html');
 const files = new Map([
@@ -52,7 +55,7 @@ for (const [path, html] of documents) {
   if (path !== '/404.html' && !/^\/(?:[a-z0-9-]+\/)*$/.test(path)) throw Error('Unsafe route: ' + path);
   for (const [, href] of html.matchAll(/(?:href|src)="([^"]*)"/g)) {
     if (href === '#main' || href === origin + path || routes.includes(href) ||
-        href === '/site.css' || href === '/planet.svg' || reviewed.has(href)) continue;
+        href === '/site.css' || href === '/planet.svg' || reviewedAttributes.has(href)) continue;
     throw Error(`Broken link on ${path}: ${href}`);
   }
   files.set(path === '/404.html' ? '404.html' : path.slice(1) + 'index.html', html);

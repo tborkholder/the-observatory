@@ -2,6 +2,23 @@
 
 **Owner acceptance pending.** Implementation proposed for review. No release or Task 0.2 authorization is implied.
 
+## Review corrections on PR #3
+
+Codex addressed the three requested corrections on the existing branch after `b4e475c`. The original verification record follows below.
+
+- `scripts/build.mjs` compares rendered attributes with reviewed URLs escaped by the same helper as `src/pages/shell.mjs`. Raw URLs still require exact approval and canonical credential-free HTTPS. The regression covers a two-parameter query in both evidence and project links, single escaping and rejection of an extra unreviewed parameter.
+- The shell checks titles and descriptions independently across all routes. It normalizes whitespace and qualifies collisions with the route, reserving authored values first. Identical synthetic projects retain distinct metadata after reordering. Both regressions are in `tests/build.test.mjs`.
+- `package.json`, `package-lock.json`, README, architecture and CI now reflect the Node 22.12.0 minimum required by the locked axe adapter. CI stays on the compatible Node 22 line. No dependency versions or interface design changed.
+
+| Windows verification | Result |
+| --- | --- |
+| New tests before fixes | 16 passed, 2 failed as expected. Both findings reproduced |
+| Node 22.23.2, `npm.cmd ci`, `npm.cmd test`, `npm.cmd run build` | Install succeeded, 18 passed, 0 failed or skipped, eight routes plus 404 |
+| Node 22.12.0 via temporary npm cache, same commands in an isolated copy | Install succeeded, 18 passed, 0 failed or skipped, eight routes plus 404 |
+| `npm.cmd run test:browser` | First attempt blocked before tests by an existing preview on 4173. Left it running. Changed only the port to 14173 in the temporary preview and Playwright config. All 15 passed in 15.6 seconds on the minimum runtime, 0 failed or skipped, including axe across Chromium, Firefox and WebKit |
+
+The tracked preview port is unchanged. Manual review gaps and owner acceptance remain open.
+
 ## Objective and scope
 
 Build an independently browsable static portfolio from one public registry. Based on main `841e695`, branch `feat/task-0.1a-static-shell`. Implementation `7bb8184` and verification tooling `828d828`. See the [task gates](../tasks/TASK_0.1A_PRODUCTION_SHELL.md). No deployment, hosting, DNS, star chart or changes to main. No scope deviations.

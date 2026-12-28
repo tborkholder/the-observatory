@@ -26,7 +26,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 
 ## Local preview and checks
 
-Use Node.js 22+ and npm (on Windows use `npm.cmd` and `npx.cmd` if needed). The build and preview use only Node. Playwright and axe are locked development tools for browser and accessibility regression checks.
+Use Node.js 22.12.0+ and npm (on Windows use `npm.cmd` and `npx.cmd` if needed). The build and preview use only Node. Playwright and axe are locked development tools for browser and accessibility regression checks.
 
 ```sh
 npm ci

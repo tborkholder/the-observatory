@@ -7,7 +7,7 @@ export const sections = {
 };
 const nav = { '/': 'Home', '/projects/': 'Projects', '/about/': 'About',
   '/ai-engineering/': 'AI Engineering', '/resume/': 'Résumé', '/contact/': 'Contact' };
-const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+export const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const link = (href, label) => `<a tabindex="0" href="${escape(href)}">${escape(label)}</a>`;
 const source = label => link(destinations[label], label);
@@ -59,11 +59,32 @@ function detail(p, study) {
     <div class="links">${p.links.map(l => link(l.href, l.label)).join('')}</div></article>`;
 }
 
+// Reserve authored values before qualifying duplicates, independent of registry order.
+function distinctMetadata() {
+  const reserved = new Set();
+  const duplicates = new Set();
+  return {
+    register(text) {
+      const value = text.trim().replace(/\s+/g, ' ');
+      if (reserved.has(value)) duplicates.add(value);
+      reserved.add(value);
+      return value;
+    },
+    resolve(value, path) {
+      if (!duplicates.has(value)) return value;
+      let candidate = value + ' · ' + path;
+      while (reserved.has(candidate)) candidate += ' · ' + path;
+      return candidate;
+    }
+  };
+}
+
 export function render(projects, studies) {
   const docs = new Map();
+  const titles = distinctMetadata(), descriptions = distinctMetadata();
   function add(path, title, description, body) {
     if (docs.has(path)) throw Error('Duplicate route: ' + path);
-    docs.set(path, document(path, title, description, body));
+    docs.set(path, { title: titles.register(title), description: descriptions.register(description), body });
   }
   const focus = 'I’m Travis Borkholder, a software engineer and creator working at the intersection of software architecture and creative technology.';
   add('/', 'The Observatory', focus, `<section class="hero">
@@ -93,5 +114,7 @@ export function render(projects, studies) {
   }
   add('/404.html', 'Page not found', 'This address does not match a page in the Observatory.',
     '<p class="label">404</p><h1>Page not found</h1><p>Try the <a tabindex="0" href="/projects/">project index</a> or <a tabindex="0" href="/">return home</a>.</p>');
-  return docs;
+  return new Map([...docs].map(([path, { title, description, body }]) => [
+    path, document(path, titles.resolve(title, path), descriptions.resolve(description, path), body)
+  ]));
 }

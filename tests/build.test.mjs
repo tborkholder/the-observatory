@@ -31,7 +31,7 @@ function sandbox(t) {
         return [name.replaceAll('\\', '/'), read(name)];
       }));
   }
-  return { build, read, snapshot };
+  return { build, read, snapshot, site: join(cwd, 'src/content/site.mjs') };
 }
 
 const study = { problem: 'Synthetic problem', design: 'Illustrative design',
@@ -87,6 +87,39 @@ test('synthetic worlds join by ID, survive reorder and disappear on empty rebuil
   build({ schemaVersion: 1, projects: [] }, {});
   assert.match(read('projects/index.html'), /No project case studies/);
   assert.equal(Object.keys(snapshot()).filter(k => k.startsWith('projects/')).length, 1);
+});
+
+test('reviewed query links are escaped once and a different query remains unreviewed', t => {
+  const { build, read, site } = sandbox(t);
+  const data = structuredClone(fixture);
+  const href = 'https://example.org/article?id=1&view=full';
+  writeFileSync(site, `\ndestinations['Synthetic article'] = ${JSON.stringify(href)};\n`, { flag: 'a' });
+  const p = data.projects[0];
+  p.links[0].href = p.evidence[0].source = href;
+  build(data, studies);
+  const html = read('projects/example-world/index.html');
+  assert.equal(html.split('href="https://example.org/article?id=1&amp;view=full"').length - 1, 2);
+  assert.ok(!html.includes(href));
+  p.links[0].href = href + '&extra=1';
+  build(data, studies, /Unreviewed destination/);
+});
+
+test('identical project metadata stays distinct and stable across registry order', t => {
+  const { build, read } = sandbox(t);
+  const data = structuredClone(fixture);
+  data.projects.push({ ...data.projects[0], id: 'second', slug: 'second' });
+  function metadata() {
+    build(data, { ...studies, second: study });
+    return ['example-world', 'second'].map(slug => {
+      const html = read(`projects/${slug}/index.html`);
+      return [html.match(/<title>(.+)<\/title>/)[1], html.match(/name="description" content="([^"]+)"/)[1]];
+    });
+  }
+  const pair = metadata();
+  assert.notEqual(pair[0][0], pair[1][0]);
+  assert.notEqual(pair[0][1], pair[1][1]);
+  data.projects.reverse();
+  assert.deepEqual(metadata(), pair);
 });
 
 test('plain text escaped in attributes, headings, links, evidence and studies', t => {
