@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480" fill="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#439dcb" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#2755bf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sea" cx=".27" cy=".16" r=".85">
+      <stop stop-color="#c7fff4"/><stop offset=".2" stop-color="#62c9d4"/>
+      <stop offset=".48" stop-color="#316ca4"/><stop offset=".72" stop-color="#192d61"/>
+      <stop offset="1" stop-color="#070e23"/>
+    </radialGradient>
+    <radialGradient id="shade" cx=".75" cy=".78" r=".79">
+      <stop offset=".42" stop-color="#040a1c"/><stop offset=".83" stop-color="#080c24" stop-opacity="0"/>
+      <stop offset=".98" stop-color="#85efff" stop-opacity=".13"/><stop offset="1" stop-color="white" stop-opacity=".85"/>
+    </radialGradient>
+    <linearGradient id="ice">
+      <stop stop-color="#518ab8"/><stop offset=".22" stop-color="#cbfff9"/>
+      <stop offset=".63" stop-color="#7c9ed2"/><stop offset="1" stop-color="#52699b"/>
+    </linearGradient>
+    <clipPath id="disc"><circle r="147"/></clipPath>
+    <clipPath id="front"><path d="M-300 0H300V100H-300Z"/></clipPath>
+    <g id="rings" stroke="url(#ice)">
+      <ellipse rx="274" ry="48" opacity=".8"/>
+      <ellipse rx="254" ry="44" stroke-width="3"/>
+      <ellipse rx="246" ry="42" stroke-width="6" opacity=".45"/>
+      <ellipse rx="236" ry="40"/><ellipse rx="230" ry="39"/>
+      <ellipse rx="215" ry="36" stroke-width="8" opacity=".2"/>
+      <ellipse rx="204" ry="34" opacity=".6"/>
+      <ellipse rx="186" ry="30" opacity=".4"/>
+    </g>
+    <path id="star" d="M0 -16L2 -2L14 0L2 2L0 16L-2 2L-14 0L-2 -2Z" fill="#cffffb"/>
+  </defs>
+  <circle cx="268" cy="210" r="237" fill="url(#halo)"/>
+  <g transform="translate(300 240) rotate(-24)">
+    <circle r="203" stroke="#a9d9ff" opacity=".23" stroke-dasharray="2 7"/>
+    <use href="#rings"/>
+    <circle r="147" fill="url(#sea)"/>
+    <g clip-path="url(#disc)" stroke="#d9ffff" opacity=".2">
+      <path d="M-160 -130Q0 -53 160 -130M-160 -121Q0 -46 160 -121M-160 -60Q0 3 160 -60" stroke-width="5"/>
+      <path d="M-160 -100Q0 -25 160 -100M-160 -20Q0 36 160 -20M-160 28Q0 76 160 28" stroke-width="17"/>
+      <path d="M-160 -83Q0 -12 160 -83M-160 -78Q0 -9 160 -78M-160 -48Q0 11 160 -48M-160 0Q0 54 160 0M-160 7Q0 60 160 7"/>
+    </g>
+    <circle r="147" fill="url(#shade)"/>
+    <use href="#rings" clip-path="url(#front)"/>
+    <circle cx="178" cy="-98" r="14" fill="url(#sea)"/>
+    <circle cx="-173" cy="106" r="4" fill="#94eee2"/>
+  </g>
+  <use href="#star" x="104" y="133"/><use href="#star" x="489" y="353"/>
+  <use href="#star" transform="translate(399 52) scale(.5)"/>
+</svg>

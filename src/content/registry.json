@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "projects": [{
+    "id": "observatory",
+    "slug": "the-observatory",
+    "title": "The Observatory",
+    "summary": "A static portfolio where each project has a permanent address, even with JavaScript turned off.",
+    "role": "Project owner and design lead",
+    "category": "engineering",
+    "status": "in-development",
+    "featured": true,
+    "tags": ["HTML", "CSS", "Node.js"],
+    "visual": { "seed": 17, "palette": ["#081120", "#83ecdc"], "scale": 1, "orbitGroup": 1 },
+    "evidence": [{
+      "claim": "The registry contract defines how a project slug becomes a case study URL.",
+      "basis": "public-source",
+      "versionOrDate": "Registry v1",
+      "source": "https://github.com/tborkholder/the-observatory/blob/main/docs/specifications/PROJECT_REGISTRY.md"
+    }],
+    "links": [
+      { "kind": "source", "label": "Source on GitHub", "href": "https://github.com/tborkholder/the-observatory" },
+      { "kind": "article", "label": "Behind the Build", "href": "/behind-the-build/" }
+    ]
+  }]
+}
