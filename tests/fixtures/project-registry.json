@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "projects": [
+    {
+      "id": "example-world",
+      "slug": "example-world",
+      "title": "Example world",
+      "summary": "Fictitious registry fixture for contract tests; not an actual portfolio project.",
+      "role": "Illustrative example only",
+      "category": "experiments",
+      "status": "concept",
+      "featured": false,
+      "tags": ["JavaScript", "Illustration"],
+      "visual": {"seed": 42, "palette": ["#193549", "#97B6CF"], "scale": 1, "orbitGroup": 2},
+      "evidence": [{"claim": "Illustrative fixture, not a professional outcome", "basis": "illustrative", "versionOrDate": "fixture v1"}],
+      "links": [{"label": "Example article", "kind": "article", "href": "/behind-the-build/"}]
+    }
+  ]
+}

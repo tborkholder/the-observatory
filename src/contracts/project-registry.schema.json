@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Observatory public project registry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "projects"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "projects": { "type": "array", "items": { "$ref": "#/$defs/project" } }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "text": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "url": { "type": "string", "pattern": "^(https://[^\\s/]+(?:/[^\\s]*)?|/(?!/)[^\\s]*)$" },
+    "project": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "slug", "title", "summary", "role", "category", "status", "featured", "tags", "visual", "evidence", "links"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "slug": { "$ref": "#/$defs/slug" },
+        "title": { "$ref": "#/$defs/text" },
+        "summary": { "$ref": "#/$defs/text" },
+        "role": { "$ref": "#/$defs/text" },
+        "category": { "enum": ["engineering", "ai-engineering", "games", "creative", "experiments"] },
+        "status": { "enum": ["concept", "prototype", "in-development", "released", "archived"] },
+        "featured": { "type": "boolean" },
+        "tags": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+        "visual": {
+          "type": "object", "additionalProperties": false,
+          "required": ["seed", "palette", "scale", "orbitGroup"],
+          "properties": {
+            "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+            "palette": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" } },
+            "scale": { "type": "number", "minimum": 0.5, "maximum": 2 },
+            "orbitGroup": { "type": "integer", "minimum": 1, "maximum": 5 }
+          }
+        },
+        "evidence": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["claim", "basis", "versionOrDate"],
+            "properties": {
+              "claim": { "$ref": "#/$defs/text" },
+              "basis": { "enum": ["public-source", "firsthand", "measurement", "illustrative"] },
+              "versionOrDate": { "$ref": "#/$defs/text" },
+              "source": { "type": "string", "pattern": "^https://[^\\s/]+(?:/[^\\s]*)?$" }
+            }
+          }
+        },
+        "links": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["label", "kind", "href"],
+            "properties": {
+              "label": { "$ref": "#/$defs/text" },
+              "kind": { "enum": ["source", "demo", "article"] },
+              "href": { "$ref": "#/$defs/url" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

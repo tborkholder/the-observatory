@@ -1,0 +1,30 @@
+# Observatory development roadmap — v0.1
+**Status:** proposed sequence. Foundation documents and checks only; no production launch claim.
+
+| Milestone | Deliverable | Observable acceptance gate |
+|---|---|---|
+| 0.0 Constitution / repository | Public-safe governance, architecture, registry contract, first CI baseline, repository created and verified | Owner reviews initial docs; fixture tests pass; no private material; public source confirmed; CI status recorded separately. |
+| 0.1 Production shell and registry | Static routes, responsive layout/design tokens, project registry and route generator, index/About/contact/Behind the Build shell | Build validates registry; route links work without JS; unit/contract checks; initial browser matrix; placeholder contact/résumé clearly labeled or hidden pending approval. |
+| 0.2 Observatory star chart | Native Canvas chart and DOM-aligned world navigation, selection/fast travel and graceful fallbacks | Selected world and index use same ID/route; keyboard/touch; no overlap at required widths; reduced motion/offscreen pause; failure/no-JS still navigable. |
+| 0.3 Content and evidence | Reviewed initial case studies, AI engineering collection, downloadable public-safe résumé, verified contact, accurate project disclosure | Owner confirms résumé/contact/claims/assets; illustrative demos labeled, planned items distinguished; links verified; content rights reviewed. |
+| 0.4 Release hardening | Behind the Build, accessible site, performance/security checks, deploy candidate | CI and browser/keyboard/zoom/contrast tests; budget results; no secrets; backup, staging and rollback verified; owner launch decision. |
+| 1.0 Production launch | Site released to theborkholder.com, exact source commit/release | Owner authorizes domain cutover; verify HTTPS and canonical URLs, links, download, mobile and rollback; document deployment and evidence. |
+| 1.x Expanded universe | AI Development Orchestrator and subsequent independent project demonstrations | Each project has public case study, evidence, own acceptance gates and release status. New worlds register without chart edits. |
+
+## First implementation task — 0.1A
+**Goal:** Build the production foundation, not the cinematic chart.
+
+**Inputs:** Constitution, ARCHITECTURE.md, PROJECT_REGISTRY.md, ADRs, approved visual concept (available to owner), baseline contract tests.
+
+**Scope:** Implement public registry loader + validation, static build command creating dist with landing/index/project/about/AI-engineering/behind-the-build/resume/contact routes using fallback public-safe sample content clearly labeled where necessary; CSS tokens and accessible header/footer; basic local preview; route/deep-link/JS-disabled tests. Introduce dependency only when justified, lock versions and document commands. Do not deploy or link unapproved personal résumé. Do not implement star chart in this task.
+
+**Acceptance:** Build from clean checkout, generated routes and internal links exist, validated registry drives index and case study page generation, no JS needed for navigation, invalid record fails build, no private source/placeholder action falsely advertised, desktop/mobile base layout reviewed, test status recorded. Report changes, decisions, checks actually run, unresolved defects, and next-step recommendation in docs/task_reports/TASK_0.1A_REPORT.md. Owner review before beginning 0.2.
+
+## Later project sequence
+1. AI Development Orchestrator — independent application, use its workflow to manage subsequent projects where it actually improves engineering.
+2. Intelligent Dashboard Builder — original, synthetic-data implementation; no former employer code.
+3. Local AI Workbench — independent app demonstrating model integration and meaningful evaluation.
+4. AI-assisted Game Design Lab — constrained procedural generation and deterministic evaluation.
+5. Intelligent Media Production showcase — authorized scene and pipeline demonstrations.
+
+Each system gets its own constitution/design decisions, implementation and appropriate license. Portfolio references do not certify the project is released.
