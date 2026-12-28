@@ -10,7 +10,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 
 ## Project state
 
-**Foundation v0.1 — pre-implementation.** A private visual concept has already been tested on desktop. It is not the production application. This repository records the initial engineering baseline and contracts; production UI, deployment and browser acceptance are planned for milestone 0.1 onward. There is no claim that the site is complete.
+**Foundation v0.1 — pre-implementation.** The initial VPS and private Caddy smoke test have been verified by the owner; the production site has not been deployed. A private visual concept has already been tested on desktop. It is not the production application. This repository records the initial engineering baseline and contracts; production UI, deployment and browser acceptance are planned for milestone 0.1 onward. There is no claim that the site is complete.
 
 - Intended production domain: https://theborkholder.com (deployment pending).
 - Professional profile: https://www.linkedin.com/in/travis-borkholder
@@ -18,6 +18,8 @@ The site is deliberately usable without its animated experience. A recruiter can
 - [Architecture](docs/architecture/ARCHITECTURE.md)
 - [Project registry contract](docs/specifications/PROJECT_REGISTRY.md)
 - [Milestones and release gates](docs/milestones/ROADMAP.md)
+- [VPS provisioning and operations runbook](docs/operations/VPS_RUNBOOK.md)
+- [First implementation task: 0.1A](docs/tasks/TASK_0.1A_PRODUCTION_SHELL.md)
 - [AI collaboration](AI_COLLABORATION.md)
 - [Development rules for humans and agents](AGENTS.md)
 - [Decision records](docs/decisions/0001-static-progressive-enhancement.md)

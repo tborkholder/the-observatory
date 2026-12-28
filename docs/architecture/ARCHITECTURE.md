@@ -41,7 +41,7 @@ No server, database, authenticated visitor account, model API or third-party ana
 - Canvas 2D procedural star chart as the first enhancement; deterministic texture seeds, render loop separated from navigation. Optional WebGL later only if performance, accessibility and code ownership justify it.
 - Node.js 22+ for local tooling, validation and a minimal static generation step. Begin with a buildless-at-runtime design; choose Vite or other dev/build dependencies only when milestone 0.1 identifies a concrete need and records an ADR. Pin versions and lockfile when introducing dependencies.
 - Node test runner for pure functions/contract tests; add Playwright desktop Chromium, Firefox and WebKit plus mobile viewport tests and accessibility automation as part of milestone 0.1. Do not claim execution before installed/run.
-- GitHub public source, short-lived branches, reviewable commits and CI. Deployment target selected in milestone 0.4 after confirming current domain hosting and rollback requirements. No DNS changes in foundation.
+- GitHub public source, short-lived branches, reviewable commits and CI. Initial portable VPS hosting direction selected in [ADR 0003](../decisions/0003-portable-vps-hosting.md); the private host smoke test is recorded in the [operations runbook](../operations/VPS_RUNBOOK.md). Production deployment remains gated on milestone 0.4 verification and owner-approved launch; no DNS changes in foundation.
 
 ## 4. Planned source layout
 
@@ -102,7 +102,7 @@ Foundation runs `npm test` for registry checks and documentation integrity. Impl
 
 ## 11. Decisions still to settle
 - Public résumé and contact details, exact portfolio claims/metrics and project asset permissions.
-- Domain host and TLS/DNS control; production provider and CI deploy strategy.
+- TLS/DNS control and cutover verification; reviewed CI deploy strategy and rollback. Initial VPS provider direction selected in ADR 0003.
 - Exact visual hierarchy, animation intensity, mobile chart policy, and project selection interactions after visual review.
 - Whether an explicit bundler, CSS preprocessor, third-party testing suite, static generator or WebGL is justified.
 - License and publication scope for each standalone application.
