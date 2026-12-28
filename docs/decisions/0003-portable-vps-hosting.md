@@ -1,6 +1,6 @@
 # ADR 0003 — Portable VPS hosting and staged cutover
 
-**Status:** Hosting direction accepted; provisioning and deployment pending · **Date:** 2026-12-28
+**Status:** Hosting direction accepted; VPS provisioned and privately smoke-tested; production deployment pending · **Date:** 2026-12-28
 
 ## Context
 
@@ -8,7 +8,7 @@ The Observatory is a static-first portfolio with independent demonstrations and 
 
 ## Decision
 
-Select a standard SSD-based InterServer Linux Cloud VPS initially, targeting 3 slices (advertised 2 vCPU, 6 GB RAM, 120 GB SSD, 6 TB transfer, USD $9/month as of the decision). Select a plain supported Ubuntu Server LTS image; exact OS version, region and actual provisioned resources will be recorded after ordering. No paid control panel is required. These are selection targets, not a claim of purchased or benchmarked resources.
+Select a standard SSD-based InterServer Linux Cloud VPS initially, targeting 3 slices (advertised 2 vCPU, 6 GB RAM, 120 GB SSD, 6 TB transfer, USD $9/month as of the decision). Select a plain supported Ubuntu Server LTS image; exact OS version, region and actual provisioned resources will be recorded after ordering. No paid control panel is required. These were selection targets, not a benchmark. The owner subsequently provisioned and verified the initial Ubuntu 24.04 LTS host and private Caddy smoke test; see the [public-safe operations runbook](../operations/VPS_RUNBOOK.md) for baseline and evidence limitations.
 
 Use a portable deployment design: Caddy as HTTPS/reverse-proxy entry point, static build assets for the Observatory, and Docker Compose or equivalent reproducible isolation for independent dynamic applications when needed. Django, PostgreSQL and model-facing services are introduced only for workloads that justify them. Do not require a server-side framework for Observatory v1.0 or attempt local LLM inference on the small VPS.
 

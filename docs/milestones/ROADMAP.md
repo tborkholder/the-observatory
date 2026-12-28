@@ -12,7 +12,9 @@
 | 1.x Expanded universe | AI Development Orchestrator and subsequent independent project demonstrations | Each project has public case study, evidence, own acceptance gates and release status. New worlds register without chart edits. |
 
 ## First implementation task — 0.1A
-**Goal:** Build the production foundation, not the cinematic chart.
+**Goal:** Build the production foundation, not the cinematic chart. The detailed coding-agent scope, deliverables and acceptance gates are in [Task 0.1A](../tasks/TASK_0.1A_PRODUCTION_SHELL.md).
+
+The initial VPS has been configured and privately smoke-tested; see the [operations runbook](../operations/VPS_RUNBOOK.md). This does not move production deployment or DNS ahead of the release gates.
 
 **Inputs:** Constitution, ARCHITECTURE.md, PROJECT_REGISTRY.md, ADRs, approved visual concept (available to owner), baseline contract tests.
 
