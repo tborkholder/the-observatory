@@ -85,9 +85,11 @@ function enhance(worlds) {
     panel.querySelector('.role').textContent = 'Role · ' + world.role;
     panel.querySelector('a').href = world.path;
     panel.querySelector('.count').textContent = (index + 1) + ' / ' + worlds.length;
-    reset.setAttribute('aria-disabled', String(selected === initial(worlds) && !new URL(location.href).searchParams.has('world')));
+    const canReset = selected !== initial(worlds) || new URL(location.href).searchParams.has('world');
+    reset.hidden = worlds.length === 1 && !canReset;
+    reset.setAttribute('aria-disabled', String(!canReset));
     if (announce) panel.querySelector('.announcement').textContent = 'Selected ' + world.title;
-    if (stage.contains(focused) && focused.style.visibility === 'hidden') {
+    if ((focused === reset && reset.hidden) || (stage.contains(focused) && focused.style.visibility === 'hidden')) {
       buttons.get(selected).focus({ preventScroll: true });
     }
     draw(geometry, page, selected, dpr);
@@ -122,7 +124,7 @@ function enhance(worlds) {
       buttons.set(world.id, button);
       stage.append(button);
     }
-    reset.hidden = find('.paging').hidden = worlds.length === 1;
+    find('.paging').hidden = worlds.length === 1;
     listen(previous, 'click', () => select({ step: -1 }));
     listen(next, 'click', () => select({ step: 1 }));
     listen(reset, 'click', () => select({ reset: true }));

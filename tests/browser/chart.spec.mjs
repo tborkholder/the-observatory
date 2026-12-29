@@ -107,6 +107,39 @@ test('real home, focus, touch, reduced motion, canonical return and axe', async 
   await checkSelection(page, home);
 });
 
+test('single-world reset follows the query through Back and Forward', async ({ page }) => {
+  const reset = page.locator('.reset');
+  const paging = page.locator('.paging');
+  await page.goto('/');
+  await checkSelection(page, home);
+  await expect(reset).toBeHidden();
+  await expect(paging).toBeHidden();
+
+  for (const query of [home.slug, 'unknown', home.slug + '&world=unknown']) {
+    const original = '/?world=' + query + '&tag=one#main';
+    await page.goto(original);
+    await checkSelection(page, home);
+    await expect(page).toHaveURL(original);
+    await expect(paging).toBeHidden();
+    await expect(reset).toBeVisible();
+    await expect(reset).toBeEnabled();
+    await reset.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL('/?tag=one#main');
+    await expect(reset).toBeHidden();
+    await expect(page.locator(selected)).toBeFocused();
+    await page.goBack();
+    await expect(page).toHaveURL(original);
+    await expect(reset).toBeVisible();
+    await expect(reset).toBeEnabled();
+    await page.goForward();
+    await expect(page).toHaveURL('/?tag=one#main');
+    await expect(reset).toBeHidden();
+    await expect(paging).toBeHidden();
+    await checkSelection(page, home);
+  }
+});
+
 for (const count of [6, 12]) test(count + ' synthetic worlds at all widths, wrapping and focus', async ({ page }) => {
   test.setTimeout(120000);
   await instrument(page);
