@@ -12,5 +12,5 @@ Read README.md, docs/CONSTITUTION.md, docs/architecture/ARCHITECTURE.md, docs/sp
 - Produce a public-safe task report in docs/task_reports/ with task ID, objective, changed files, decisions, evidence/commands/results, known issues, scope deviations and explicit owner's acceptance status. If an issue threatens scope or release, stop and ask.
 - Human owner approves production changes, publication of content, DNS/hosting cutover and substantive architectural rule changes. AI may propose and implement; do not assert owner acceptance without evidence.
 
-## Initial state
-Foundation v0.1 contains governance, registry contract checks and CI definition only. Do not describe production website as implemented. First task 0.1A is in docs/milestones/ROADMAP.md.
+## Current state
+Task 0.1A static shell is merged. Task 0.2 star chart is proposed in docs/milestones/ROADMAP.md and its linked task brief; implement only after the planning PR is accepted. Do not describe the chart or production deployment as complete.

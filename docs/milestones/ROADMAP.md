@@ -1,5 +1,5 @@
 # Observatory development roadmap — v0.1
-**Status:** proposed sequence. Foundation documents and checks only; no production launch claim.
+**Status:** 0.1A static shell merged; 0.2 star-chart plan proposed for owner approval. No production launch claim.
 
 | Milestone | Deliverable | Observable acceptance gate |
 |---|---|---|
@@ -11,7 +11,7 @@
 | 1.0 Production launch | Site released to theborkholder.com, exact source commit/release | Owner authorizes domain cutover; verify HTTPS and canonical URLs, links, download, mobile and rollback; document deployment and evidence. |
 | 1.x Expanded universe | AI Development Orchestrator and subsequent independent project demonstrations | Each project has public case study, evidence, own acceptance gates and release status. New worlds register without chart edits. |
 
-## First implementation task — 0.1A
+## Completed implementation task — 0.1A
 **Goal:** Build the production foundation, not the cinematic chart. The detailed coding-agent scope, deliverables and acceptance gates are in [Task 0.1A](../tasks/TASK_0.1A_PRODUCTION_SHELL.md).
 
 The initial VPS has been configured and privately smoke-tested; see the [operations runbook](../operations/VPS_RUNBOOK.md). This does not move production deployment or DNS ahead of the release gates.
@@ -21,6 +21,12 @@ The initial VPS has been configured and privately smoke-tested; see the [operati
 **Scope:** Implement public registry loader + validation, static build command creating dist with landing/index/project/about/AI-engineering/behind-the-build/resume/contact routes using fallback public-safe sample content clearly labeled where necessary; CSS tokens and accessible header/footer; basic local preview; route/deep-link/JS-disabled tests. Introduce dependency only when justified, lock versions and document commands. Do not deploy or link unapproved personal résumé. Do not implement star chart in this task.
 
 **Acceptance:** Build from clean checkout, generated routes and internal links exist, validated registry drives index and case study page generation, no JS needed for navigation, invalid record fails build, no private source/placeholder action falsely advertised, desktop/mobile base layout reviewed, test status recorded. Report changes, decisions, checks actually run, unresolved defects, and next-step recommendation in docs/task_reports/TASK_0.1A_REPORT.md. Owner review before beginning 0.2.
+
+**Disposition:** Owner merged [PR #3](https://github.com/tborkholder/the-observatory/pull/3), confirmed checks and requested 0.2 planning. See the [acceptance addendum](../task_reports/TASK_0.1A_REPORT.md). Unexecuted manual checks remain release gates.
+
+## Next implementation task — 0.2
+
+**Goal:** Activate a registry-driven, accessible star chart without changing the static navigation contract. The [design](../specifications/STAR_CHART_DESIGN.md), [architecture](../architecture/STAR_CHART_ARCHITECTURE.md), [ADR 0005](../decisions/0005-canvas-dom-star-chart.md) and [Task 0.2](../tasks/TASK_0.2_INTERACTIVE_STAR_CHART.md) propose the scope. Implement only after the owner accepts this planning PR. Do not add unapproved worlds or deploy. Submit the implementation report and actual visual review before 0.3.
 
 ## Later project sequence
 1. AI Development Orchestrator — independent application, use its workflow to manage subsequent projects where it actually improves engineering.
