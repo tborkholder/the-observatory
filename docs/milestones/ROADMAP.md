@@ -1,5 +1,5 @@
 # Observatory development roadmap — v0.1
-**Status:** The 0.1A static shell and 0.2 star chart are accepted and merged; 0.3 plan proposed. No production launch claim.
+**Status:** The 0.1A static shell and 0.2 star chart are accepted and merged; 0.3A and 0.3B accepted, 0.3C under review. No production launch claim.
 
 | Milestone | Deliverable | Observable acceptance gate |
 |---|---|---|
@@ -30,7 +30,7 @@ The [planning PR](https://github.com/tborkholder/the-observatory/pull/4) defined
 
 ## Content and evidence — 0.3
 
-[Task 0.3](../tasks/TASK_0.3_CONTENT_AND_EVIDENCE.md) follows the [content specification](../specifications/CONTENT_AND_EVIDENCE.md) and [review preview architecture](../architecture/REVIEW_PREVIEW.md). The owner accepted [0.3A](../task_reports/TASK_0.3A_REPORT.md) after PR #9 merged and selected local preview. The owner approved the exact public content for [0.3B initial worlds and evidence](../tasks/TASK_0.3B_INITIAL_WORLDS.md). Implementation review is pending. [0.3C professional pages and public resume](../tasks/TASK_0.3C_PROFESSIONAL_PAGES.md) remains deferred until separately authorized.
+[Task 0.3](../tasks/TASK_0.3_CONTENT_AND_EVIDENCE.md) follows the [content specification](../specifications/CONTENT_AND_EVIDENCE.md) and [review preview architecture](../architecture/REVIEW_PREVIEW.md). The owner accepted [0.3A](../task_reports/TASK_0.3A_REPORT.md) after PR #9 merged and selected local preview. The owner accepted [0.3B](../task_reports/TASK_0.3B_REPORT.md) after PR #10 merged and approved the professional content, LinkedIn destination and exact public PDF for [0.3C](../tasks/TASK_0.3C_PROFESSIONAL_PAGES.md). Implementation and milestone acceptance remain pending.
 
 ## Later project sequence
 1. AI Development Orchestrator — independent application, use its workflow to manage subsequent projects where it actually improves engineering.

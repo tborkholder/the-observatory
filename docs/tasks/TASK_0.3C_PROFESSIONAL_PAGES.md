@@ -1,6 +1,7 @@
 # Task 0.3C — Professional paths and public résumé
 
-**Status:** planned; blocked on accepted 0.3B and explicit owner approval of public text, contact and PDF  
+**Status:** 0.3B accepted. Owner approved the exact public copy, contact and PDF. Implementation review pending.
+
 **Branch:** `feat/task-0.3c-professional-pages` · **Report:** `docs/task_reports/TASK_0.3C_REPORT.md`
 
 ## Objective

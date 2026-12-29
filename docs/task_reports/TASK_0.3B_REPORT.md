@@ -1,6 +1,6 @@
 # Task 0.3B — Initial worlds and evidence
 
-**Owner review pending.** The owner confirmed that PR #9 merged with passing checks, accepted 0.3A and chose local preview. Before publication, the owner approved the exact copy, firsthand claims, attribution, links, IDs, slugs, featured flags and visual settings, including clearance of the non-confidential Customer Dashboard text. That approval covers publication of this content. Task 0.3B implementation acceptance remains open.
+**Owner accepted Task 0.3B.** The owner confirmed PR #10 merged with passing checks and confirmed the existing LinkedIn destination. The owner confirmed that PR #9 merged with passing checks, accepted 0.3A and chose local preview. Before publication, the owner approved the exact copy, firsthand claims, attribution, links, IDs, slugs, featured flags and visual settings, including clearance of the non-confidential Customer Dashboard text. That approval covers publication of this content.
 
 [PR #10](https://github.com/tborkholder/the-observatory/pull/10) · `feat/task-0.3b-initial-worlds` · clean updated main `84338e5336d7278a3e7f2b9609a6a47542b66eff`.
 
@@ -49,4 +49,4 @@ Verified the downloaded ZIP digest and extracted against the exact test merge wi
 
 For local review run `npm.cmd ci`, `npm.cmd run build` and `npm.cmd run preview -- 4183`, then open [the preview](http://127.0.0.1:4183/). Checked the real home, Projects, AI Engineering and all three studies at 1440 and 390 px. Full-page captures and individual mobile selections remain local. Desktop shows all three planets. At 390 px use Next to reach the Dashboard group.
 
-No scope deviations. Legacy simulator, Yesterday After Dark, Hoot & Co., AI Development Orchestrator, Intelligent Dashboard Builder and Galaxy Component Lab remain excluded pending separate planning and approval. No Task 0.3C work, staging, merge, deployment or infrastructure operations. Owner review and the external profile check remain open.
+No scope deviations. Legacy simulator, Yesterday After Dark, Hoot & Co., AI Development Orchestrator, Intelligent Dashboard Builder and Galaxy Component Lab remain excluded pending separate planning and approval. No Task 0.3C work, staging, merge, deployment or infrastructure operations.

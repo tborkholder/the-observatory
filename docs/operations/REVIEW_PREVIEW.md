@@ -189,3 +189,9 @@ Repeat all smoke checks. If this is the first stage and no prior target exists, 
 ### Separate future HTTPS option
 
 Only on owner request, prepare a distinct reviewed change plan covering a dedicated hostname, prior DNS records and rollback, validated TLS and renewal, hashed credentials kept privately, all-path authentication including errors, assets and direct files, firewall and IPv4/IPv6 review. Validate authenticated and unauthenticated probes in isolation before exposure. Require separate authorization before any DNS, public listener or firewall action. Never treat noindex as authentication.
+
+## Résumé smoke check for Task 0.3C
+
+In both local previews, open `/resume/` with JavaScript disabled. Activate the download and check `Travis_Borkholder_Resume.pdf` with `Get-FileHash -Algorithm SHA256`. Request `/resume/travis-borkholder-resume.pdf` directly and require HTTP 200, `application/pdf` without charset, 46,934 bytes and SHA-256 `ed4268bea1cce4c53a4899d6498daf25ec2257599c565e27d31b39c4a7ce8eae`. Check noindex, nosniff and no-store in preview. The public source path and unknown PDFs must return 404. With deferred approval check pending text, no download and a 404 for the reserved asset.
+
+Repeat MIME, download and byte checks at any separately authorized stage and release, with the indexing and cache policy approved for that environment. Verify the portfolio link inside the PDF after domain cutover. This procedure grants no hosting or cutover authorization.
