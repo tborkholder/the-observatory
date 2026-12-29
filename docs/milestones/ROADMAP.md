@@ -1,5 +1,5 @@
 # Observatory development roadmap — v0.1
-**Status:** The 0.1A static shell and 0.2 star chart are accepted and merged; 0.3A and 0.3B accepted, 0.3C under review. No production launch claim.
+**Status:** Milestones through 0.3 are accepted and merged. Task 0.4 release hardening planned for owner review. No production launch claim.
 
 | Milestone | Deliverable | Observable acceptance gate |
 |---|---|---|
@@ -30,7 +30,11 @@ The [planning PR](https://github.com/tborkholder/the-observatory/pull/4) defined
 
 ## Content and evidence — 0.3
 
-[Task 0.3](../tasks/TASK_0.3_CONTENT_AND_EVIDENCE.md) follows the [content specification](../specifications/CONTENT_AND_EVIDENCE.md) and [review preview architecture](../architecture/REVIEW_PREVIEW.md). The owner accepted [0.3A](../task_reports/TASK_0.3A_REPORT.md) after PR #9 merged and selected local preview. The owner accepted [0.3B](../task_reports/TASK_0.3B_REPORT.md) after PR #10 merged and approved the professional content, LinkedIn destination and exact public PDF for [0.3C](../tasks/TASK_0.3C_PROFESSIONAL_PAGES.md). Implementation and milestone acceptance remain pending.
+[Task 0.3](../tasks/TASK_0.3_CONTENT_AND_EVIDENCE.md) follows the [content specification](../specifications/CONTENT_AND_EVIDENCE.md) and [review preview architecture](../architecture/REVIEW_PREVIEW.md). The owner accepted [0.3A](../task_reports/TASK_0.3A_REPORT.md) after PR #9 merged and selected local preview. The owner accepted [0.3B](../task_reports/TASK_0.3B_REPORT.md) after PR #10 merged and approved the professional content, LinkedIn destination and exact public PDF for [0.3C](../tasks/TASK_0.3C_PROFESSIONAL_PAGES.md). The owner confirmed [PR #11](https://github.com/tborkholder/the-observatory/pull/11) merged and the local preview looked good; the [final main run](https://github.com/tborkholder/the-observatory/actions/runs/52632513720) succeeded. See the [0.3C report and acceptance addendum](../task_reports/TASK_0.3C_REPORT.md). Milestone 0.3 is accepted. Manual accessibility, host trust and launch verification remain release gates.
+
+## Release hardening — 0.4
+
+[Task 0.4](../tasks/TASK_0.4_RELEASE_HARDENING.md) and the [release hardening design](../architecture/RELEASE_HARDENING.md) define the candidate, preview/production policy, discoverability, accessibility and performance checks, and isolated release/rollback rehearsal. Owner review of the plan precedes implementation. Completion of isolated work cannot establish live host readiness. Keep actual staging optional and owner-gated; no public DNS, TLS, firewall, Caddy or other live changes in the implementation task. Explicit host preflight and launch approval are required before Task 1.0.
 
 ## Later project sequence
 1. AI Development Orchestrator — independent application, use its workflow to manage subsequent projects where it actually improves engineering.

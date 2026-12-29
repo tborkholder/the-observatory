@@ -1,6 +1,6 @@
 # Task 0.3 — Contents, evidence and review workflow
 
-**Status:** 0.3A and 0.3B accepted, 0.3C implementation under review · **Date:** 2026-12-29
+**Status:** 0.3A, 0.3B and 0.3C accepted and merged · **Date:** 2026-12-29
 
 **Baseline:** accepted 0.2, main `ada1d66020671eec6532cec06790cc76d9b40ce1` after [PR #6](https://github.com/tborkholder/the-observatory/pull/6).
 

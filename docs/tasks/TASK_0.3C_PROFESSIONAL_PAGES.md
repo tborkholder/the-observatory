@@ -1,6 +1,6 @@
 # Task 0.3C — Professional paths and public résumé
 
-**Status:** 0.3B accepted. Owner approved the exact public copy, contact and PDF. Implementation review pending.
+**Status:** 0.3B accepted. Owner approved the exact public copy, contact and PDF. Implementation accepted by the owner after PR #11 merged. See the [report and acceptance addendum](../task_reports/TASK_0.3C_REPORT.md).
 
 **Branch:** `feat/task-0.3c-professional-pages` · **Report:** `docs/task_reports/TASK_0.3C_REPORT.md`
 
