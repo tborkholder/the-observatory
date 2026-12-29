@@ -85,6 +85,10 @@ test('both sides reject missing, extra, edited, hard-linked and redirected outpu
   const alias = join(root, 'redirect');
   symlinkSync(folder, alias, 'junction');
   assert.throws(() => verify(alias, commit, hash), /unlinked/);
+  assert.throws(() => verify(alias + '/', commit, hash), /unlinked/);
+  const linkedDist = join(root, 'linked-dist');
+  symlinkSync(dist, linkedDist, 'junction');
+  assert.throws(() => pack(linkedDist + '/', join(root, 'reject'), files, info), /unlinked/);
   writeFileSync(join(folder, 'README.md'), 'extra');
   assert.throws(() => verify(folder, commit, hash), /package/);
 });

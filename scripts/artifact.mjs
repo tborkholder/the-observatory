@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { projectPath, validateRegistry } from '../src/contracts/validate-registry.mjs';
 import registry from '../src/content/registry.json' with { type: 'json' };
@@ -37,6 +37,8 @@ function expectedPaths() {
 export const paths = expectedPaths();
 
 function directory(path) {
+  // A trailing separator forces POSIX to follow a final directory symlink.
+  path = resolve(path);
   const info = lstatSync(path);
   if (!info.isDirectory() || info.isSymbolicLink()) throw Error('Expected unlinked directory');
   return readdirSync(path);
@@ -50,6 +52,7 @@ function regular(path) {
 
 // Walk only known directories. Never use a manifest entry as a filesystem path.
 function snapshot(dist) {
+  dist = resolve(dist);
   const files = new Map();
   function visit(prefix) {
     const names = directory(join(dist, prefix));
@@ -75,6 +78,7 @@ function manifest(files, { commit, run = null, pr = null }) {
 }
 
 export function verify(folder, commit, digest) {
+  folder = resolve(folder);
   if (directory(folder).sort().join('/') !== 'dist/manifest.json') throw Error('Unexpected package contents');
   const bytes = regular(join(folder, 'manifest.json'));
   if (sha256(bytes) !== digest) throw Error('Manifest digest differs from reviewed digest');
