@@ -1,6 +1,6 @@
 # Task 0.1A — Static Observatory production shell
 
-**Owner acceptance pending.** Implementation proposed for review. No release or Task 0.2 authorization is implied.
+**Owner accepted Task 0.1A as the development baseline.** On 2026-12-28 (owner local time), the owner merged [PR #3](https://github.com/tborkholder/the-observatory/pull/3) into main at `81f089810bccefebc3d47c8b0f60036add002212`, confirmed checks passed, and requested Task 0.2 planning. Independent review of the revised shell included 18 passing Node tests, 15 passing [hosted browser tests](https://github.com/tborkholder/the-observatory/actions/runs/52411185739) and deterministic static artifacts; the owner reviewed the supplied desktop/mobile captures. This accepts the static-shell milestone, not release readiness or publication of additional content. Physical-device, hands-on keyboard, screen-reader, full contrast, performance and production verification remain open. The historical report below preserves its original pre-acceptance observations.
 
 ## Review corrections on PR #3
 

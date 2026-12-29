@@ -10,7 +10,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 
 ## Project state
 
-**Task 0.1A — static preview for review.** The registry generates a project index and individual HTML case studies. The landing illustration is original static SVG. The interactive chart, public résumé and launch remain pending. The site has not been deployed.
+**Task 0.1A — static shell merged and accepted for the next development milestone.** The registry generates a project index and individual HTML case studies. The landing illustration is original static SVG. The interactive chart, public résumé and launch remain pending. The site has not been deployed.
 
 - Intended production domain: https://theborkholder.com (deployment pending).
 - Professional profile: https://www.linkedin.com/in/travis-borkholder
@@ -19,7 +19,9 @@ The site is deliberately usable without its animated experience. A recruiter can
 - [Project registry contract](docs/specifications/PROJECT_REGISTRY.md)
 - [Milestones and release gates](docs/milestones/ROADMAP.md)
 - [VPS provisioning and operations runbook](docs/operations/VPS_RUNBOOK.md)
-- [First implementation task: 0.1A](docs/tasks/TASK_0.1A_PRODUCTION_SHELL.md)
+- [Completed Task 0.1A](docs/task_reports/TASK_0.1A_REPORT.md)
+- [Next task: 0.2 interactive star chart](docs/tasks/TASK_0.2_INTERACTIVE_STAR_CHART.md) (proposed)
+- [Star chart architecture](docs/architecture/STAR_CHART_ARCHITECTURE.md) and [visual/interaction design](docs/specifications/STAR_CHART_DESIGN.md)
 - [AI collaboration](AI_COLLABORATION.md)
 - [Development rules for humans and agents](AGENTS.md)
 - [Decision records](docs/decisions/0001-static-progressive-enhancement.md)
