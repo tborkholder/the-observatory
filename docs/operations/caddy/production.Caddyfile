@@ -1,0 +1,8 @@
+# Example only. Review listeners, hostnames, HTTPS and rollback before any use.
+import common.caddy
+
+https://theborkholder.com {
+	import portfolio /srv/observatory/production/current/dist public theborkholder.com
+	# Only after separate TLS and rollback verification:
+	# header Strict-Transport-Security "max-age=300"
+}

@@ -1,5 +1,5 @@
 # Observatory development roadmap — v0.1
-**Status:** Milestones through 0.3 are accepted and merged. Task 0.4 release hardening planned for owner review. No production launch claim.
+**Status:** Milestones through 0.3 are accepted and merged. Task 0.4 release hardening under review. No production launch claim.
 
 | Milestone | Deliverable | Observable acceptance gate |
 |---|---|---|
@@ -34,7 +34,7 @@ The [planning PR](https://github.com/tborkholder/the-observatory/pull/4) defined
 
 ## Release hardening — 0.4
 
-[Task 0.4](../tasks/TASK_0.4_RELEASE_HARDENING.md) and the [release hardening design](../architecture/RELEASE_HARDENING.md) define the candidate, preview/production policy, discoverability, accessibility and performance checks, and isolated release/rollback rehearsal. Owner review of the plan precedes implementation. Completion of isolated work cannot establish live host readiness. Keep actual staging optional and owner-gated; no public DNS, TLS, firewall, Caddy or other live changes in the implementation task. Explicit host preflight and launch approval are required before Task 1.0.
+[Task 0.4](../tasks/TASK_0.4_RELEASE_HARDENING.md) and the [release hardening design](../architecture/RELEASE_HARDENING.md) define the candidate, preview/production policy, discoverability, accessibility and performance checks, and isolated release/rollback rehearsal. [PR #12](https://github.com/tborkholder/the-observatory/pull/12) merged the plan. See the [release checklist](../operations/RELEASE.md). Completion of isolated work cannot establish live host readiness. Keep actual staging optional and owner-gated; no public DNS, TLS, firewall, Caddy or other live changes in the implementation task. Explicit host preflight and launch approval are required before Task 1.0.
 
 ## Later project sequence
 1. AI Development Orchestrator — independent application, use its workflow to manage subsequent projects where it actually improves engineering.

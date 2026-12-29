@@ -10,7 +10,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 
 ## Project state
 
-**Milestone 0.3 — accepted; Task 0.4 release hardening planned.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The [résumé page](http://127.0.0.1:4173/resume/) offers an approved PDF by native download. The site has not been deployed.
+**Milestone 0.3 — accepted; Task 0.4 release hardening under review.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The [résumé page](http://127.0.0.1:4173/resume/) offers an approved PDF by native download. The site has not been deployed.
 
 - Intended production domain: https://theborkholder.com (deployment pending).
 - Professional profile: https://www.linkedin.com/in/travis-borkholder
@@ -27,6 +27,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 - [Accepted Task 0.3C professional pages and résumé](docs/task_reports/TASK_0.3C_REPORT.md)
 - [Task 0.4 release-hardening specification](docs/tasks/TASK_0.4_RELEASE_HARDENING.md)
 - [Release hardening design](docs/architecture/RELEASE_HARDENING.md)
+- [Isolated rehearsal and operator checklist](docs/operations/RELEASE.md)
 - [Review preview architecture](docs/architecture/REVIEW_PREVIEW.md)
 - [Content and evidence](docs/specifications/CONTENT_AND_EVIDENCE.md)
 - [Star chart architecture](docs/architecture/STAR_CHART_ARCHITECTURE.md) and [visual/interaction design](docs/specifications/STAR_CHART_DESIGN.md)
@@ -49,7 +50,7 @@ npm run test:browser
 npm run preview
 ```
 
-On Linux use `npx playwright install --with-deps chromium firefox webkit` for system libraries. Browser tests use loopback port 14173 and temporary fixture servers on OS-assigned ports. Preview binds only to [127.0.0.1:4173](http://127.0.0.1:4173/). Use `npm run preview -- 4174` for a different port. Rebuild and restart after edits. Each successful build replaces the disposable `dist/` folder. Keep previews local. Canonicals and the sitemap describe intended paths only. All pages request no indexing pending release review.
+On Linux use `npx playwright install --with-deps chromium firefox webkit` for system libraries. Browser tests use loopback port 14173 and temporary fixture servers on OS-assigned ports. Preview binds only to [127.0.0.1:4173](http://127.0.0.1:4173/). Use `npm run preview -- 4174` for a different port. Rebuild and restart after edits. Each successful build replaces the disposable `dist/` folder. Keep previews local. Canonicals and the sitemap describe intended paths only. Both previews send `X-Robots-Tag: noindex, nofollow` on every response. Normal HTML is indexable if served without that header. Keep the preview private. Use one integer port from 0 to 65535. Port 0 prints a free loopback URL. For a busy port, stop only your own preview with Ctrl+C or choose another port. Rebuild, restart and refresh to see changes.
 
 On the homepage, select a world by click, tap, Enter or Space. **View case study** follows the canonical route. Try [the selected Observatory](http://127.0.0.1:4173/?world=the-observatory) or browse Projects without JavaScript.
 
