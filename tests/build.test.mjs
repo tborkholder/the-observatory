@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import fixture from './fixtures/project-registry.json' with { type: 'json' };
 import registry from '../src/content/registry.json' with { type: 'json' };
 import { projectPath } from '../src/contracts/validate-registry.mjs';
+import { modules, sceneFile } from '../scripts/assets.mjs';
 
 function sandbox(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'observatory-'));
@@ -42,6 +43,11 @@ test('public build is deterministic with unique metadata and working internal li
   const { build, read, snapshot } = sandbox(t);
   build();
   const files = snapshot();
+  assert.deepEqual(Object.keys(files).filter(k => /\.(mjs|json)$/.test(k)).sort(), [...modules, sceneFile].sort());
+  for (const w of JSON.parse(files[sceneFile]).worlds) {
+    assert.equal(w.path, projectPath(w.slug));
+    assert.ok(files[w.path.slice(1) + 'index.html']);
+  }
   build();
   assert.deepEqual(snapshot(), files);
   const paths = ['/', '/projects/', '/about/', '/ai-engineering/', '/resume/', '/contact/',
@@ -61,7 +67,9 @@ test('public build is deterministic with unique metadata and working internal li
   for (const [name, html] of Object.entries(files)) {
     if (!name.endsWith('.html')) continue;
     assert.match(html, /noindex/);
-    assert.doesNotMatch(html, /<script|Fictitious registry/);
+    const entry = '<script type="module" src="/observatory/entry.mjs"></script>';
+    if (name === 'index.html') assert.ok(html.includes(entry));
+    assert.doesNotMatch(name === 'index.html' ? html.replace(entry, '') : html, /<script|Fictitious registry/i);
     for (const [, url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
       if (url === '#main') assert.match(html, /id="main"/);
       else if (!url.startsWith('https://')) assert.ok(files[url.slice(1) + (url.endsWith('/') ? 'index.html' : '')], url);
@@ -74,6 +82,7 @@ test('synthetic worlds join by ID, survive reorder and disappear on empty rebuil
   const data = structuredClone(fixture);
   data.projects.push({ ...data.projects[0], id: 'second', slug: 'stable', title: 'Synthetic second',
     category: 'ai-engineering', featured: true });
+  let first;
   for (let i = 0; i < 2; i++) {
     build(data, { ...studies, second: { ...study, problem: 'Second synthetic problem' } });
     for (const file of ['index.html', 'projects/index.html', 'ai-engineering/index.html']) {
@@ -82,9 +91,12 @@ test('synthetic worlds join by ID, survive reorder and disappear on empty rebuil
     assert.match(read('projects/index.html'), /href="\/projects\/example-world\/"/);
     assert.match(read('projects/stable/index.html'), /Second synthetic problem/);
     assert.match(read('projects/stable/index.html'), /illustrative · fixture v1/);
+    first ??= read(sceneFile);
+    assert.equal(read(sceneFile), first);
     data.projects.reverse();
   }
   build({ schemaVersion: 1, projects: [] }, {});
+  assert.deepEqual(JSON.parse(read(sceneFile)), { schemaVersion: 1, worlds: [] });
   assert.match(read('projects/index.html'), /No project case studies/);
   assert.equal(Object.keys(snapshot()).filter(k => k.startsWith('projects/')).length, 1);
 });

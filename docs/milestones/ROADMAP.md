@@ -1,5 +1,5 @@
 # Observatory development roadmap — v0.1
-**Status:** 0.1A static shell merged; 0.2 star-chart plan proposed for owner approval. No production launch claim.
+**Status** The 0.1A static shell and 0.2 plan are merged. The chart implementation awaits owner review. No production launch claim.
 
 | Milestone | Deliverable | Observable acceptance gate |
 |---|---|---|
@@ -24,9 +24,9 @@ The initial VPS has been configured and privately smoke-tested; see the [operati
 
 **Disposition:** Owner merged [PR #3](https://github.com/tborkholder/the-observatory/pull/3), confirmed checks and requested 0.2 planning. See the [acceptance addendum](../task_reports/TASK_0.1A_REPORT.md). Unexecuted manual checks remain release gates.
 
-## Next implementation task — 0.2
+## Implementation under review — 0.2
 
-**Goal:** Activate a registry-driven, accessible star chart without changing the static navigation contract. The [design](../specifications/STAR_CHART_DESIGN.md), [architecture](../architecture/STAR_CHART_ARCHITECTURE.md), [ADR 0005](../decisions/0005-canvas-dom-star-chart.md) and [Task 0.2](../tasks/TASK_0.2_INTERACTIVE_STAR_CHART.md) propose the scope. Implement only after the owner accepts this planning PR. Do not add unapproved worlds or deploy. Submit the implementation report and actual visual review before 0.3.
+The [planning PR](https://github.com/tborkholder/the-observatory/pull/4) defined the [design](../specifications/STAR_CHART_DESIGN.md), [architecture](../architecture/STAR_CHART_ARCHITECTURE.md), [ADR 0005](../decisions/0005-canvas-dom-star-chart.md) and [Task 0.2](../tasks/TASK_0.2_INTERACTIVE_STAR_CHART.md). The implementation adds optional registry-driven chart navigation while preserving the static routes. Owner review of the implementation, evidence and actual visuals is required before 0.3. No deployment or additional project publication is authorized.
 
 ## Later project sequence
 1. AI Development Orchestrator — independent application, use its workflow to manage subsequent projects where it actually improves engineering.

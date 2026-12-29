@@ -63,7 +63,7 @@ docs/                     constitution, architecture, ADRs, specs, reports
 dist/                     generated; not committed
 ```
 
-Task 0.1A implements content, contracts, static pages, styles, build and preview scripts, and tests. Components, the interactive chart, demos and public downloads remain future work. See [ADR 0004](../decisions/0004-browser-checks.md) for development tools. For the proposed 0.2 chart implementation, see the [specialized architecture](STAR_CHART_ARCHITECTURE.md), [design](../specifications/STAR_CHART_DESIGN.md) and [ADR 0005](../decisions/0005-canvas-dom-star-chart.md).
+Task 0.1A implements content, contracts, static pages, styles, build and preview scripts, and tests. Task 0.2 adds a homepage-only enhancement in `src/observatory/`. Demos and public downloads remain future work. See [ADR 0004](../decisions/0004-browser-checks.md) for development tools and the [specialized architecture](STAR_CHART_ARCHITECTURE.md), [design](../specifications/STAR_CHART_DESIGN.md) and [ADR 0005](../decisions/0005-canvas-dom-star-chart.md) for the chart.
 
 ## 5. Information architecture and URL contract
 | Route | Content | Non-JS behavior |
@@ -83,7 +83,7 @@ Permalinks are stable, lowercase kebab-case and canonical. Do not use fragments 
 See [PROJECT_REGISTRY.md](../specifications/PROJECT_REGISTRY.md). The registry is the sole public catalog of worlds. Each public record has stable slug/id, lifecycle, featured flag, display category, teaser, role, tags, explicit claim provenance and visual configuration. Static detail pages and chart nodes share IDs and routing. Draft-private records must not be included in source, assets or deployed JSON. Validate URLs, duplicate slugs and category, publication state and media provenance at build. Rich text should be generated from approved structured content or a constrained sanitized Markdown pipeline; never insert arbitrary executable HTML.
 
 ## 7. Rendering and interaction
-- Task 0.2 proposes the concrete scene, layout, URL and lifecycle contracts in [STAR_CHART_ARCHITECTURE.md](STAR_CHART_ARCHITECTURE.md).
+- Task 0.2 implements the [scene, layout, URL and lifecycle contracts](STAR_CHART_ARCHITECTURE.md) for review. The build and preview share an explicit asset list. The scene reuses registry validation and path derivation. The entry module owns DOM and history, the layout measures in CSS pixels, the renderer caches visible textures and the scheduler controls ambient frames.
 - Star renderer is visual-only; accessible HTML anchors/buttons correspond to visible project worlds. Selection state uses stable project IDs. No mouse-only interactions or hidden canvas hit regions.
 - First render: static shell and basic project index. Enhancement initializes lazily after shell is actionable. Missing Canvas, device capability, blocked JS, render exception or low-power conditions must leave the project links usable.
 - Scene layout calculates world positions with bounded size and label collision strategies at each breakpoint; snapshot/viewport QA checks labels and hit targets. Use deterministic seeds for repeatable rendering.

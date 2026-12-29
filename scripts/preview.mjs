@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
+import { modules, sceneFile } from './assets.mjs';
 
 const root = new URL('../dist/', import.meta.url);
 const types = { html: 'text/html', css: 'text/css', svg: 'image/svg+xml', xml: 'application/xml' };
@@ -9,7 +10,10 @@ function collect(dir, prefix) {
     const path = prefix + entry.name;
     if (entry.isDirectory() && /^[a-z0-9-]+$/.test(entry.name)) {
       collect(new URL(entry.name + '/', dir), path + '/');
-    } else if (entry.isFile() && /^(index\.html|404\.html|planet\.svg|site\.css|sitemap\.xml)$/.test(entry.name)) {
+    } else if (entry.isFile() && (modules.includes(path.slice(1)) || path === '/' + sceneFile)) {
+      files.set(path, [new URL(entry.name, dir), path.endsWith('.json') ? 'application/json' : 'text/javascript']);
+    } else if (entry.isFile() && (entry.name === 'index.html' ||
+        ['404.html', 'planet.svg', 'site.css', 'sitemap.xml'].includes(path.slice(1)))) {
       files.set(path.replace(/index\.html$/, ''), [new URL(entry.name, dir), types[entry.name.split('.').pop()]]);
     }
   }
@@ -30,4 +34,6 @@ createServer((req, res) => {
   } catch {
     res.writeHead(503).end('Rebuild and restart preview.');
   }
-}).listen(4173, '127.0.0.1', () => console.log('Preview at http://127.0.0.1:4173/'));
+}).listen(Number(process.argv[2] ?? 4173), '127.0.0.1', function () {
+  console.log('Preview at http://127.0.0.1:' + this.address().port + '/');
+});
