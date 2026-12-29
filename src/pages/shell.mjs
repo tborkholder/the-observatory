@@ -28,6 +28,7 @@ function document(path, title, description, body) {
 <meta name="description" content="${escape(description)}">
 ${path === '/404.html' ? '' : `<link rel="canonical" href="${origin}${path}">`}
 <link rel="stylesheet" href="/site.css">
+${path === '/' ? '<script type="module" src="/observatory/entry.mjs"></script>' : ''}
 </head>
 <body>
 <a tabindex="0" class="skip" href="#main">Skip to content</a>
@@ -92,7 +93,37 @@ export function render(projects, studies) {
     <h1>I build systems.<br><em>And worlds.</em></h1>
     <p>Explore the engineering behind my projects, from software architecture to creative technology.</p>
     <div class="links"><a tabindex="0" class="primary" href="/projects/">View projects →</a><a tabindex="0" href="/resume/">Résumé</a></div></div>
-    <img src="/planet.svg" width="600" height="480" alt=""></section>
+    <div class="sky"><img src="/planet.svg" width="600" height="480" alt=""></div></section>
+    <template id="explorer">
+      <section class="chart" aria-label="Project star chart">
+        <div class="stage">
+          <canvas aria-hidden="true"></canvas>
+          <span class="creator">The Creator</span>
+        </div>
+        <div class="chart-tools">
+          <button class="motion">Pause motion</button>
+          <span class="stationary">Motion reduced by system</span>
+          <button class="reset">Reset selection</button>
+        </div>
+      </section>
+      <section class="selection" id="selected-world" aria-label="Selected project">
+        <div>
+          <span class="label"></span>
+          <h2></h2>
+          <p class="summary"></p>
+          <p class="role"></p>
+        </div>
+        <div class="actions">
+          <a tabindex="0" class="primary">View case study →</a>
+          <div class="paging">
+            <button class="previous">Previous</button>
+            <span class="count"></span>
+            <button class="next">Next</button>
+          </div>
+        </div>
+        <span class="announcement" role="status"></span>
+      </section>
+    </template>
     <section><h2>Featured worlds</h2>${list(projects.filter(p => p.featured), 'No featured worlds yet.', 'h3')}</section>`);
   add('/projects/', 'Projects', 'Browse every project world and its engineering case study.',
     '<h1>Projects</h1>' + list(projects, 'No project case studies are available yet.'));

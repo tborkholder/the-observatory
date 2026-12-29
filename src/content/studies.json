@@ -4,6 +4,6 @@
     "design": "One registry supplies the links and summaries. Each story belongs to a stable project ID so the writing can change independently of the layout.",
     "implementation": "A Node.js build checks the records and joins them to their stories. It writes a separate HTML document for each route. The browser handles navigation and history.",
     "tradeoffs": "Publishing an edit requires a rebuild. In return, a visitor can read the entire case study without waiting for a client application or an API.",
-    "limitations": "This preview covers the static pages. The interactive star chart and production launch are planned. AI assisted with implementation and testing. The owner makes the final review and release decisions."
+    "limitations": "The home chart is an optional enhancement to the static pages. Production launch is pending. AI assisted with implementation and testing. The owner makes the final review and release decisions."
   }
 }
