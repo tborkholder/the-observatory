@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { validateRegistry } from '../src/contracts/validate-registry.mjs';
 import { validatePages } from '../src/contracts/validate-pages.mjs';
+import { readShare } from './share.mjs';
 import { readResume } from './resume.mjs';
 import { resumeAsset } from '../src/content/resume.mjs';
 import { origin, destinations, pages, aiEngineeringAdditionalAction } from '../src/content/site.mjs';
@@ -49,6 +50,8 @@ const pdf = readResume(new URL('../', import.meta.url));
 const documents = render(registry.projects, studies);
 const routes = [...documents.keys()].filter(path => path !== '/404.html');
 const files = new Map([
+  ['robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`],
+  ['observatory.png', readShare()],
   ['site.css', read('styles/site.css').replaceAll('\r\n', '\n')],
   ['planet.svg', read('styles/planet.svg').replaceAll('\r\n', '\n')],
   ['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

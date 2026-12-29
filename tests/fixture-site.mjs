@@ -4,6 +4,7 @@ import { reviewedResume } from '../src/content/resume.mjs';
 
 export function copySite(cwd) {
   for (const dir of ['src', 'scripts']) cpSync(dir, join(cwd, dir), { recursive: true });
+  cpSync('public/observatory.png', join(cwd, 'public/observatory.png'));
   cpSync(reviewedResume.sourcePath, join(cwd, reviewedResume.sourcePath));
 }
 

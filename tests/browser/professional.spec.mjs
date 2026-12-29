@@ -45,7 +45,7 @@ test('direct resume response has exact bytes, MIME and preview headers', async (
   const response = await request.get(pdf.href);
   expect(response.status()).toBe(200);
   expect(response.headers()).toMatchObject({
-    'content-type': pdf.mediaType, 'content-length': String(pdf.bytes), 'x-robots-tag': 'noindex',
+    'content-type': pdf.mediaType, 'content-length': String(pdf.bytes), 'x-robots-tag': 'noindex, nofollow',
     'x-content-type-options': 'nosniff', 'cache-control': 'no-store'
   });
   checkBytes(await response.body());

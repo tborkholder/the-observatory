@@ -95,6 +95,11 @@ test('reflow and reduced motion on every page', async ({ page }) => {
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
     for (const width of [320, 390, 768, 1024, 1440, 720]) {
       await page.setViewportSize({ width, height: 800 });
+      const small = await page.locator('a:visible').evaluateAll(links => links.filter(a => {
+        const rect = a.getBoundingClientRect();
+        return rect.width < 44 || rect.height < 44;
+      }).map(a => a.textContent));
+      expect(small, path + ' at ' + width).toEqual([]);
       const overflow = await page.evaluate(() => [...document.querySelectorAll('html, body, main, header, nav, footer, h1, h2, h3, p, li, a, img')]
         .filter(el => el.scrollWidth > el.clientWidth + 1 || (el.scrollHeight > el.clientHeight + 1 && ['clip','hidden'].includes(getComputedStyle(el).overflowY)) ||
           el.getBoundingClientRect().right > innerWidth + 1 || el.getBoundingClientRect().left < -1)
@@ -125,4 +130,32 @@ test.describe('automated accessibility', () => {
       expect.soft(violations.map(v => [v.id, v.nodes.map(n => n.target)]), path).toEqual([]);
     }
   });
+});
+
+test('canonical sharing metadata, landmarks and error exclusions without scripts', async ({ page }) => {
+  for (const path of paths) {
+    await page.goto(path + '?world=galaxy-engine');
+    for (const tag of ['header', 'nav', 'main', 'h1', 'footer']) await expect(page.locator(tag)).toHaveCount(1);
+    await expect(page.locator('link[rel=icon]')).toHaveAttribute('href', '/planet.svg');
+    const data = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('meta[content]')]
+      .map(m => [m.name || m.getAttribute('property'), m.content])));
+    if (path === '/unknown/') {
+      expect(data.robots).toContain('noindex');
+      await expect(page.locator('link[rel=canonical], meta[property^="og:"], meta[name^="twitter:"]')).toHaveCount(0);
+      continue;
+    }
+    const url = 'https://theborkholder.com' + path;
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', url);
+    expect(data.robots).toBeUndefined();
+    expect(data['og:url']).toBe(url);
+    expect(data['og:type']).toBe('website');
+    expect(data['og:site_name']).toBe('The Observatory');
+    expect(data['twitter:card']).toBe('summary_large_image');
+    for (const prefix of ['og:', 'twitter:']) {
+      expect(data[prefix + 'title']).toBe(await page.title());
+      expect(data[prefix + 'description']).toBe(data.description);
+      expect(data[prefix + 'image']).toBe('https://theborkholder.com/observatory.png');
+      expect(data[prefix + 'image:alt']).toBe('The Observatory by Travis Borkholder. I build systems. And worlds. A blue ringed planet against a starry sky.');
+    }
+  }
 });

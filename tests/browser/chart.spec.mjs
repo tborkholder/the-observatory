@@ -334,3 +334,23 @@ test('blocked, empty, malformed and failed enhancement retains usable static lin
     await expect(page).toHaveURL('/projects/');
   }
 });
+
+test('enforced policy permits the real chart without third-party or eager downloads', async ({ page, baseURL }) => {
+  const unexpected = [];
+  page.on('request', r => {
+    if (!r.url().startsWith(baseURL + '/') || /\.(png|pdf)/.test(r.url())) unexpected.push(r.url());
+  });
+  await page.addInitScript(() => {
+    window.blocked = [];
+    document.addEventListener('securitypolicyviolation', e => window.blocked.push(e.effectiveDirective));
+  });
+  await page.goto('/');
+  await checkSelection(page, home);
+  await page.locator('.next').tap();
+  await checkSelection(page, real[1]);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await expect(page.locator('.reset')).toBeVisible();
+  expect(await page.evaluate(() => window.blocked)).toEqual([]);
+  expect(unexpected).toEqual([]);
+  await scan(page);
+});

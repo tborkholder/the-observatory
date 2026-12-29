@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { projectPath, validateRegistry } from '../src/contracts/validate-registry.mjs';
 import registry from '../src/content/registry.json' with { type: 'json' };
 import { resumeAsset } from '../src/content/resume.mjs';
+import { checkShare } from './share.mjs';
 import { checkResume } from './resume.mjs';
 import { pages } from '../src/content/site.mjs';
 import { modules, sceneFile } from './assets.mjs';
@@ -33,6 +34,7 @@ function expectedPaths() {
       throw Error('Unsafe expected path');
     }
   }
+  names.push('robots.txt', 'observatory.png');
   if (resumeAsset) names.push(resumeAsset.outputPath);
   if (new Set(names).size !== names.length) throw Error('Duplicate expected path');
   return names.sort();
@@ -54,7 +56,7 @@ function regular(path) {
 }
 
 // Walk only known directories. Never use a manifest entry as a filesystem path.
-function snapshot(dist) {
+export function snapshot(dist) {
   dist = resolve(dist);
   const files = new Map();
   function visit(prefix) {
@@ -68,6 +70,7 @@ function snapshot(dist) {
   }
   visit('');
   for (const path of paths) if (!files.has(path)) throw Error('Missing dist file: ' + path);
+  checkShare(files.get('observatory.png'));
   if (resumeAsset) checkResume(files.get(resumeAsset.outputPath));
   return files;
 }

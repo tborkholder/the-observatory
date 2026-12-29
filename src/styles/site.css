@@ -48,6 +48,7 @@ a {
   min-height: 44px;
   max-width: 100%;
 }
+nav a { min-width: 44px; justify-content: center }
 nav a, .brand, .worlds a { color: var(--ink); text-decoration: none }
 .brand { font-size: 1.1rem; font-weight: 650; gap: .55rem; letter-spacing: -.03em }
 .brand span { color: var(--mint); font-size: 1.9rem }
