@@ -1,10 +1,8 @@
 import { projectPath } from '../contracts/validate-registry.mjs';
 import { origin, destinations, pages } from '../content/site.mjs';
+import copy from '../content/publicCopy.json' with { type: 'json' };
 
-export const sections = {
-  problem: 'The problem', design: 'Design', implementation: 'Implementation',
-  tradeoffs: 'Trade-offs', limitations: 'Limitations'
-};
+export const sections = copy.studyHeadings;
 const nav = { '/': 'Home', '/projects/': 'Projects', '/about/': 'About',
   '/ai-engineering/': 'AI Engineering', '/resume/': 'Résumé', '/contact/': 'Contact' };
 export const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -49,15 +47,43 @@ function list(projects, empty, heading = 'h2') {
   </li>`).join('')}</ul>`;
 }
 
+function evidence(items) {
+  if (!items.length) return '';
+  return `<section class="evidence"><h2>Evidence</h2>
+    <ul>${items.map((e, i) => `<li>
+      <strong>${escape(copy.evidenceLabels[e.basis])}</strong>
+      <p id="claim-${i}">${escape(e.claim)}</p>
+      <span>${escape(e.versionOrDate)}</span>
+      ${e.source ? `<a tabindex="0" id="source-${i}" aria-labelledby="source-${i} claim-${i}" href="${escape(e.source)}">View evidence</a>` : ''}
+    </li>`).join('')}</ul></section>`;
+}
+
 function detail(p, study) {
-  return `<article><a tabindex="0" href="/projects/">← All projects</a>
-    <h1>${escape(p.title)}</h1>${metadata(p)}
-    <p>${escape(p.summary)}</p><p>Role · ${escape(p.role)}<br>${escape(p.tags.join(' · '))}</p>
-    ${Object.entries(sections).map(([key, label]) => `<h2>${label}</h2><p>${escape(study[key])}</p>`).join('')}
-    ${p.evidence.length ? '<h2>Evidence</h2>' : ''}
-    ${p.evidence.map(e => `<p><strong>${escape(e.basis)} · ${escape(e.versionOrDate)}</strong><br>
-      ${escape(e.claim)} ${e.source ? link(e.source, 'View evidence') : ''}</p>`).join('')}
-    <div class="links">${p.links.map(l => link(l.href, l.label)).join('')}</div></article>`;
+  return `<article class="study">
+    <a tabindex="0" href="/projects/">← All projects</a>
+    <div class="study-intro">
+      ${metadata(p)}<h1>${escape(p.title)}</h1>
+      <p class="study-summary">${escape(p.summary)}</p>
+      <p class="study-role">Role · ${escape(p.role)}</p>
+      <ul class="tags">${p.tags.map(tag => `<li>${escape(tag)}</li>`).join('')}</ul>
+      ${p.links.length ? `<div class="links">${p.links.map(l => link(l.href, l.label)).join('')}</div>` : ''}
+    </div>
+    <div class="study-body">
+      <div class="narrative">${Object.entries(sections).map(([key, label]) =>
+        `<section><h2>${escape(label)}</h2><p>${escape(study[key])}</p></section>`).join('')}</div>
+      ${evidence(p.evidence)}
+    </div></article>`;
+}
+
+function collection(projects, ai) {
+  const integrated = projects.filter(p => p.category === 'ai-engineering');
+  const assisted = projects.filter(p => p.category !== 'ai-engineering' && p.tags.includes('AI-assisted development'));
+  return `<h1>AI Engineering</h1>
+    ${ai.paragraphs.map(text => `<p class="collection-intro">${escape(text)}</p>`).join('')}
+    <section class="collection"><h2>${escape(ai.assistedHeading)}</h2>
+      ${list(assisted, escape(ai.assistedEmpty), 'h3')}</section>
+    <section class="collection"><h2>${escape(ai.integratedHeading)}</h2>
+      ${list(integrated, escape(ai.integratedEmpty), 'h3')}</section>`;
 }
 
 // Reserve authored values before qualifying duplicates, independent of registry order.
@@ -127,9 +153,7 @@ export function render(projects, studies) {
     <section><h2>Featured worlds</h2>${list(projects.filter(p => p.featured), 'No featured worlds yet.', 'h3')}</section>`);
   add('/projects/', 'Projects', 'Browse every project world and its engineering case study.',
     '<h1>Projects</h1>' + list(projects, 'No project case studies are available yet.'));
-  add('/ai-engineering/', 'AI Engineering', 'Project case studies about building with AI.',
-    '<h1>AI Engineering</h1>' + list(projects.filter(p => p.category === 'ai-engineering'),
-      'AI engineering projects are planned. No case studies are available yet.'));
+  add('/ai-engineering/', 'AI Engineering', copy.aiEngineering.description, collection(projects, copy.aiEngineering));
   for (const p of projects) {
     add(projectPath(p.slug), p.title + ' | Case study', p.summary, detail(p, studies[p.id]));
   }
@@ -137,7 +161,8 @@ export function render(projects, studies) {
     '/about/': link('/projects/', 'Browse projects'),
     '/contact/': source('Travis Borkholder on LinkedIn'),
     '/resume/': link('/projects/', 'Explore projects'),
-    '/behind-the-build/': Object.keys(destinations).filter(label => !label.includes('LinkedIn')).map(source).join('')
+    '/behind-the-build/': ['Source on GitHub', 'Architecture', 'Registry contract', 'AI collaboration',
+      'Foundation test report'].map(source).join('')
   };
   for (const [path, [title, ...paragraphs]] of Object.entries(pages)) {
     add(path, title, paragraphs[0], `<article><h1>${title}</h1>${paragraphs.map(t => `<p>${escape(t)}</p>`).join('')}

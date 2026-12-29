@@ -185,3 +185,56 @@ button[aria-disabled="true"] { color: #a2b1cc; border-color: var(--line); cursor
   .sky { margin-top: 1rem }
   .sky img { max-width: 24rem }
 }
+
+/* Case studies and the registry-backed AI collection */
+.study { max-width: none }
+.study-intro {
+  padding-block: var(--gap);
+  border-bottom: 1px solid var(--line);
+}
+.study-intro h1 { margin-block: .15em .3em; text-wrap: balance }
+.study-summary { max-width: 62ch; font-size: clamp(1.1rem, 2vw, 1.35rem); margin: 0 }
+.study-role { color: var(--ink); font-weight: 600 }
+.tags, .evidence ul { list-style: none; margin: 0; padding: 0 }
+.tags { display: flex; flex-wrap: wrap; gap: .5rem }
+.tags li {
+  background: #10213b;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: .2rem .75rem;
+  font-size: .84rem;
+  max-width: 100%;
+}
+.study-intro .links { margin-top: 1rem }
+.study-body {
+  display: grid;
+  grid-template-columns: minmax(0, 65ch);
+  gap: clamp(2rem, 5vw, 4rem);
+  padding-top: clamp(2rem, 4vw, 3.5rem);
+}
+.study h2 { margin: 0; font-size: clamp(1.35rem, 2.5vw, 1.65rem); line-height: 1.25 }
+.narrative p { margin: .75rem 0 0; line-height: 1.75 }
+.narrative section + section { margin-top: 2rem }
+.narrative section:last-child {
+  padding: 1.25rem;
+  border-left: 3px solid #ffdb83;
+  background: #101c31;
+}
+.evidence li {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  background: linear-gradient(125deg, #10213b, #0b162b);
+  font-size: .94rem;
+}
+.evidence strong { color: var(--mint) }
+.evidence p { margin: .4rem 0; color: var(--ink) }
+.evidence span { display: block; font-size: .83rem }
+.evidence a { font-size: .9rem; margin-top: .3rem }
+.collection-intro, .collection > p { max-width: 68ch }
+.collection { margin-top: clamp(2rem, 4vw, 3.5rem) }
+.collection h3 { font-size: 1.5rem }
+@media (min-width: 60rem) {
+  .study-body:has(.evidence) { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) }
+}

@@ -1,0 +1,26 @@
+{
+  "aiEngineering": {
+    "description": "Explore how I use AI as an engineering collaborator and how I evaluate systems that integrate AI.",
+    "paragraphs": [
+      "AI-assisted development means using AI as a collaborator in engineering work: planning, implementation, testing and review. AI-integrated engineering means building systems that use AI as part of their functionality. These are different capabilities, and the case studies distinguish them.",
+      "The current collection documents AI-assisted development. I set architectural direction and acceptance criteria, review changes and retain responsibility for engineering and release decisions."
+    ],
+    "assistedHeading": "AI-assisted development",
+    "integratedHeading": "AI-integrated projects",
+    "assistedEmpty": "No approved AI-assisted case studies are available yet.",
+    "integratedEmpty": "AI-integrated projects are planned; no completed demonstration is published here."
+  },
+  "evidenceLabels": {
+    "public-source": "Public source",
+    "firsthand": "Firsthand account",
+    "measurement": "Measured or executed evidence",
+    "illustrative": "Illustrative (not an actual outcome)"
+  },
+  "studyHeadings": {
+    "problem": "The challenge",
+    "design": "Architecture and design",
+    "implementation": "Implementation and my role",
+    "tradeoffs": "Engineering trade-offs",
+    "limitations": "Limitations and disclosure"
+  }
+}

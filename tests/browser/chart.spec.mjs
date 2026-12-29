@@ -107,37 +107,77 @@ test('real home, focus, touch, reduced motion, canonical return and axe', async 
   await checkSelection(page, home);
 });
 
-test('single-world reset follows the query through Back and Forward', async ({ page }) => {
-  const reset = page.locator('.reset');
-  const paging = page.locator('.paging');
+test('empty isolated catalog keeps the static homepage and usable project index', async ({ page }) => {
+  await withCatalog(0, async url => {
+    await page.goto(url, { waitUntil: 'networkidle' });
+    await expect(page.locator('.sky img')).toBeVisible();
+    await expect(page.locator('.chart')).toHaveCount(0);
+    await page.locator('.hero .primary').tap();
+    await expect(page.locator('main')).toContainText('No project case studies');
+  });
+});
+
+test('all published worlds retain selection, fit and open their canonical stories', async ({ page }) => {
+  test.setTimeout(90000);
+  await instrument(page);
   await page.goto('/');
   await checkSelection(page, home);
-  await expect(reset).toBeHidden();
-  await expect(paging).toBeHidden();
-
-  for (const query of [home.slug, 'unknown', home.slug + '&world=unknown']) {
-    const original = '/?world=' + query + '&tag=one#main';
-    await page.goto(original);
-    await checkSelection(page, home);
-    await expect(page).toHaveURL(original);
-    await expect(paging).toBeHidden();
-    await expect(reset).toBeVisible();
-    await expect(reset).toBeEnabled();
-    await reset.focus();
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL('/?tag=one#main');
-    await expect(reset).toBeHidden();
-    await expect(page.locator(selected)).toBeFocused();
-    await page.goBack();
-    await expect(page).toHaveURL(original);
-    await expect(reset).toBeVisible();
-    await expect(reset).toBeEnabled();
-    await page.goForward();
-    await expect(page).toHaveURL('/?tag=one#main');
-    await expect(reset).toBeHidden();
-    await expect(paging).toBeHidden();
-    await checkSelection(page, home);
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  for (const width of [320,390,768,1024,1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await next.focus();
+    for (const world of [...real.slice(1), home]) {
+      await page.keyboard.press('Enter');
+      await checkSelection(page, world);
+      await geometry(page);
+      await expect(next).toBeFocused();
+      expect(new URL(page.url()).searchParams.get('world')).toBe(world.slug);
+    }
   }
+  await expect(page.locator('.world:visible')).toHaveCount(real.length);
+  for (const world of real) {
+    await page.getByRole('button', { name: world.title, exact: true }).tap();
+    await checkSelection(page, world);
+    await page.locator('.selection a').tap();
+    await expect(page).toHaveURL(world.path);
+    await page.goBack();
+    await checkSelection(page, world);
+  }
+});
+
+test('single-world reset follows the query through Back and Forward', async ({ page }) => {
+  await withCatalog(1, async (url, [only]) => {
+    const reset = page.locator('.reset');
+    const paging = page.locator('.paging');
+    await page.goto(url);
+    await checkSelection(page, only);
+    await expect(reset).toBeHidden();
+    await expect(paging).toBeHidden();
+
+    for (const query of [only.slug, 'unknown', only.slug + '&world=unknown']) {
+      const original = url + '?world=' + query + '&tag=one#main';
+      await page.goto(original);
+      await checkSelection(page, only);
+      await expect(page).toHaveURL(original);
+      await expect(paging).toBeHidden();
+      await expect(reset).toBeVisible();
+      await expect(reset).toBeEnabled();
+      await reset.focus();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(url + '?tag=one#main');
+      await expect(reset).toBeHidden();
+      await expect(page.locator(selected)).toBeFocused();
+      await page.goBack();
+      await expect(page).toHaveURL(original);
+      await expect(reset).toBeVisible();
+      await expect(reset).toBeEnabled();
+      await page.goForward();
+      await expect(page).toHaveURL(url + '?tag=one#main');
+      await expect(reset).toBeHidden();
+      await expect(paging).toBeHidden();
+      await checkSelection(page, only);
+    }
+  });
 });
 
 for (const count of [6, 12]) test(count + ' synthetic worlds at all widths, wrapping and focus', async ({ page }) => {
