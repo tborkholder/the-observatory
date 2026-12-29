@@ -28,9 +28,9 @@ The initial VPS has been configured and privately smoke-tested; see the [operati
 
 The [planning PR](https://github.com/tborkholder/the-observatory/pull/4) defined the [design](../specifications/STAR_CHART_DESIGN.md), [architecture](../architecture/STAR_CHART_ARCHITECTURE.md), [ADR 0005](../decisions/0005-canvas-dom-star-chart.md) and [Task 0.2](../tasks/TASK_0.2_INTERACTIVE_STAR_CHART.md). The implementation adds optional registry-driven chart navigation while preserving the static routes. The owner merged [PR #6](https://github.com/tborkholder/the-observatory/pull/6) after refinement and confirmed checks. See the [0.2 report](../task_reports/TASK_0.2_REPORT.md). This is development milestone acceptance, not deployment or additional content approval.
 
-## Next implementation — 0.3
+## Content and evidence — 0.3
 
-[Task 0.3](../tasks/TASK_0.3_CONTENT_AND_EVIDENCE.md) proposes three slices: [0.3A review preview](../tasks/TASK_0.3A_REVIEW_PREVIEW.md), [0.3B initial worlds and evidence](../tasks/TASK_0.3B_INITIAL_WORLDS.md), [0.3C professional pages and public résumé](../tasks/TASK_0.3C_PROFESSIONAL_PAGES.md). Build and ship no additional content until exact copy/rights are explicitly approved. [Content specification](../specifications/CONTENT_AND_EVIDENCE.md) and [review preview architecture](../architecture/REVIEW_PREVIEW.md) define the proposed contracts. Use local preview immediately; prepare private staging before release without production DNS changes or auto-deployment.
+[Task 0.3](../tasks/TASK_0.3_CONTENT_AND_EVIDENCE.md) follows the [content specification](../specifications/CONTENT_AND_EVIDENCE.md) and [review preview architecture](../architecture/REVIEW_PREVIEW.md). The owner accepted [0.3A](../task_reports/TASK_0.3A_REPORT.md) after PR #9 merged and selected local preview. The owner approved the exact public content for [0.3B initial worlds and evidence](../tasks/TASK_0.3B_INITIAL_WORLDS.md). Implementation review is pending. [0.3C professional pages and public resume](../tasks/TASK_0.3C_PROFESSIONAL_PAGES.md) remains deferred until separately authorized.
 
 ## Later project sequence
 1. AI Development Orchestrator — independent application, use its workflow to manage subsequent projects where it actually improves engineering.

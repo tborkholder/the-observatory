@@ -1,25 +1,209 @@
 {
   "schemaVersion": 1,
-  "projects": [{
-    "id": "observatory",
-    "slug": "the-observatory",
-    "title": "The Observatory",
-    "summary": "A static portfolio where each project has a permanent address, even with JavaScript turned off.",
-    "role": "Project owner and design lead",
-    "category": "engineering",
-    "status": "in-development",
-    "featured": true,
-    "tags": ["HTML", "CSS", "Node.js"],
-    "visual": { "seed": 17, "palette": ["#081120", "#83ecdc"], "scale": 1, "orbitGroup": 1 },
-    "evidence": [{
-      "claim": "The registry contract defines how a project slug becomes a case study URL.",
-      "basis": "public-source",
-      "versionOrDate": "Registry v1",
-      "source": "https://github.com/tborkholder/the-observatory/blob/main/docs/specifications/PROJECT_REGISTRY.md"
-    }],
-    "links": [
-      { "kind": "source", "label": "Source on GitHub", "href": "https://github.com/tborkholder/the-observatory" },
-      { "kind": "article", "label": "Behind the Build", "href": "/behind-the-build/" }
-    ]
-  }]
+  "projects": [
+    {
+      "id": "observatory",
+      "slug": "the-observatory",
+      "title": "The Observatory",
+      "summary": "An evidence-led engineering portfolio that turns real projects into explorable worlds without sacrificing accessible, permanent case-study pages.",
+      "role": "Project owner, architect and design lead",
+      "category": "engineering",
+      "status": "in-development",
+      "featured": true,
+      "tags": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "Canvas 2D",
+        "Node.js",
+        "Playwright",
+        "AI-assisted development"
+      ],
+      "visual": {
+        "seed": 17,
+        "palette": [
+          "#081120",
+          "#83ecdc"
+        ],
+        "scale": 1,
+        "orbitGroup": 1
+      },
+      "evidence": [
+        {
+          "claim": "One validated, versioned registry assigns stable project IDs and generates permanent case-study routes.",
+          "basis": "public-source",
+          "versionOrDate": "Registry v1 · 84338e5",
+          "source": "https://github.com/tborkholder/the-observatory/blob/84338e5336d7278a3e7f2b9609a6a47542b66eff/docs/specifications/PROJECT_REGISTRY.md"
+        },
+        {
+          "claim": "Canvas renders the star chart while native DOM controls handle selection and navigation; the static project routes remain independently usable.",
+          "basis": "public-source",
+          "versionOrDate": "Architecture · 84338e5",
+          "source": "https://github.com/tborkholder/the-observatory/blob/84338e5336d7278a3e7f2b9609a6a47542b66eff/docs/architecture/STAR_CHART_ARCHITECTURE.md"
+        },
+        {
+          "claim": "The published collaboration rules define human ownership, bounded AI-assisted tasks, documented verification and review before merge.",
+          "basis": "public-source",
+          "versionOrDate": "Collaboration rules · 84338e5",
+          "source": "https://github.com/tborkholder/the-observatory/blob/84338e5336d7278a3e7f2b9609a6a47542b66eff/AI_COLLABORATION.md"
+        },
+        {
+          "claim": "The successful Task 0.3A GitHub Actions PR run recorded 27 passing Node tests, 39 passing browser scenarios and a verified, versioned review artifact.",
+          "basis": "measurement",
+          "versionOrDate": "2026-12-29 · tested merge 8db7e65",
+          "source": "https://github.com/tborkholder/the-observatory/actions/runs/52481237482"
+        }
+      ],
+      "links": [
+        {
+          "kind": "source",
+          "label": "Source on GitHub",
+          "href": "https://github.com/tborkholder/the-observatory"
+        },
+        {
+          "kind": "article",
+          "label": "Behind the Build",
+          "href": "/behind-the-build/"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-engine",
+      "slug": "galaxy-engine",
+      "title": "Galaxy Engine",
+      "summary": "A browser-native frontend framework designed to make Django application development easier and more consistent through reusable components and shared application services.",
+      "role": "Architect and core developer · SYSCON International",
+      "category": "engineering",
+      "status": "released",
+      "featured": true,
+      "tags": [
+        "JavaScript",
+        "Web Components",
+        "Shadow DOM",
+        "ElementInternals",
+        "Django",
+        "SCSS",
+        "WebSockets",
+        "Vitest",
+        "AI-assisted development"
+      ],
+      "visual": {
+        "seed": 41,
+        "palette": [
+          "#201638",
+          "#7655ae",
+          "#c4a6eb"
+        ],
+        "scale": 1.16,
+        "orbitGroup": 2
+      },
+      "evidence": [
+        {
+          "claim": "The component loader contains 30 custom-element registrations.",
+          "basis": "public-source",
+          "versionOrDate": "Source revision e4cef76 · pyproject version 0.0.15",
+          "source": "https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/galaxy_engine/static/galaxy_engine/js/GalaxyComponentsLoader.js"
+        },
+        {
+          "claim": "The framework JavaScript directory contains 46 runtime JavaScript files, excluding its tests.",
+          "basis": "public-source",
+          "versionOrDate": "Source revision e4cef76 · pyproject version 0.0.15",
+          "source": "https://github.com/SYSCON-International/galaxy_engine/tree/e4cef76e67b789316c14be0dc8a72215fe9ce831/galaxy_engine/static/galaxy_engine/js"
+        },
+        {
+          "claim": "The framework test directory contains 88 JavaScript test files; this is a source inventory, not a count of passing tests.",
+          "basis": "public-source",
+          "versionOrDate": "Source revision e4cef76 · pyproject version 0.0.15",
+          "source": "https://github.com/SYSCON-International/galaxy_engine/tree/e4cef76e67b789316c14be0dc8a72215fe9ce831/galaxy_engine/static/galaxy_engine/js/tests"
+        },
+        {
+          "claim": "The separate Django documentation application contains 45 HTML partials.",
+          "basis": "public-source",
+          "versionOrDate": "Source revision e4cef76 · pyproject version 0.0.15",
+          "source": "https://github.com/SYSCON-International/galaxy_engine/tree/e4cef76e67b789316c14be0dc8a72215fe9ce831/documentation_app/templates/documentation_app/partials"
+        },
+        {
+          "claim": "The input base class demonstrates native form participation through form-associated custom elements and ElementInternals.",
+          "basis": "public-source",
+          "versionOrDate": "Source revision e4cef76 · pyproject version 0.0.15",
+          "source": "https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/galaxy_engine/static/galaxy_engine/js/components/GalaxyInputBase.js"
+        },
+        {
+          "claim": "The state manager implements Proxy-backed top-level state, binding and subscription behavior.",
+          "basis": "public-source",
+          "versionOrDate": "Source revision e4cef76 · pyproject version 0.0.15",
+          "source": "https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/galaxy_engine/static/galaxy_engine/js/GalaxyStateManager.js"
+        },
+        {
+          "claim": "The public framework migration commit includes explicit AI co-author attribution, documenting an AI-assisted phase of development.",
+          "basis": "public-source",
+          "versionOrDate": "2026-09-20 · commit 83b5dc6",
+          "source": "https://github.com/SYSCON-International/galaxy_engine/commit/83b5dc604e1c59a8117fed75174d57ff657f18f3"
+        }
+      ],
+      "links": [
+        {
+          "kind": "source",
+          "label": "Public source · reviewed revision",
+          "href": "https://github.com/SYSCON-International/galaxy_engine/tree/e4cef76e67b789316c14be0dc8a72215fe9ce831"
+        },
+        {
+          "kind": "article",
+          "label": "MIT license",
+          "href": "https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/LICENSE"
+        },
+        {
+          "kind": "source",
+          "label": "Package metadata",
+          "href": "https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/pyproject.toml"
+        }
+      ]
+    },
+    {
+      "id": "customer-dashboard",
+      "slug": "customer-dashboard",
+      "title": "Customer Dashboard Platform",
+      "summary": "A configuration-driven dashboard platform that transformed bespoke page development into a reusable visual composition workflow.",
+      "role": "Architect and developer · SYSCON International",
+      "category": "engineering",
+      "status": "released",
+      "featured": true,
+      "tags": [
+        "JavaScript",
+        "Django",
+        "JSON",
+        "WebSockets",
+        "Visual editors",
+        "Configuration-driven architecture"
+      ],
+      "visual": {
+        "seed": 73,
+        "palette": [
+          "#39251c",
+          "#b47732",
+          "#f2c57d"
+        ],
+        "scale": 1.08,
+        "orbitGroup": 3
+      },
+      "evidence": [
+        {
+          "claim": "In my experience, typical configured dashboard delivery became one day or less, compared with days or longer for the previous bespoke development approach. This is an approximate firsthand comparison, not a controlled benchmark.",
+          "basis": "firsthand",
+          "versionOrDate": "Firsthand account · December 2026"
+        },
+        {
+          "claim": "The platform was used in production for at least two years and by approximately eight developers during my time with the company.",
+          "basis": "firsthand",
+          "versionOrDate": "Firsthand account · December 2026"
+        },
+        {
+          "claim": "Reusable templates, configurable data sources and import of existing dashboard configurations supported repeated delivery without starting every dashboard from scratch.",
+          "basis": "firsthand",
+          "versionOrDate": "Firsthand account · December 2026"
+        }
+      ],
+      "links": []
+    }
+  ]
 }

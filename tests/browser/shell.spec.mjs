@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import registry from '../../src/content/registry.json' with { type: 'json' };
+import studies from '../../src/content/studies.json' with { type: 'json' };
+import copy from '../../src/content/publicCopy.json' with { type: 'json' };
 import { projectPath } from '../../src/contracts/validate-registry.mjs';
 
 const detail = projectPath(registry.projects[0].slug);
@@ -24,6 +26,45 @@ test('deep links, history and navigation without JS', async ({ page }) => {
   for (const path of ['/Projects/', '/missing/', '/projects/unknown/', '/404.html']) {
     expect((await page.goto(path)).status()).toBe(404);
     await expect(page.locator('h1')).toHaveText('Page not found');
+  }
+});
+
+test('AI collection and every story expose approved content and provenance without scripts', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.goto('/ai-engineering/');
+  const ai = copy.aiEngineering;
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', ai.description);
+  await expect(page.locator('.collection-intro')).toHaveText(ai.paragraphs);
+  await expect(page.locator('.collection h2')).toHaveText([ai.assistedHeading, ai.integratedHeading]);
+  await expect(page.locator('.collection').last()).toContainText(ai.integratedEmpty);
+  const assisted = registry.projects.filter(p => p.tags.includes('AI-assisted development') && p.category !== 'ai-engineering');
+  await expect(page.locator('.collection a')).toHaveText(assisted.map(p => p.title));
+  for (const p of assisted) {
+    await page.locator(`.collection a[href="${projectPath(p.slug)}"]`).click();
+    await expect(page).toHaveURL(projectPath(p.slug));
+    await page.goBack();
+  }
+  for (const p of registry.projects) {
+    await page.goto(projectPath(p.slug));
+    await expect(page.locator('.study h1')).toHaveText(p.title);
+    await expect(page.locator('.study-summary')).toHaveText(p.summary);
+    await expect(page.locator('.study-role')).toContainText(p.role);
+    await expect(page.locator('.tags li')).toHaveText(p.tags);
+    await expect(page.locator('.narrative h2')).toHaveText(Object.values(copy.studyHeadings));
+    await expect(page.locator('.narrative p')).toHaveText(Object.keys(copy.studyHeadings).map(k => studies[p.id][k]));
+    await expect(page.locator('.study .links a')).toHaveText(p.links.map(l => l.label));
+    await expect(page.locator('.evidence li')).toHaveCount(p.evidence.length);
+    for (const [i, evidence] of p.evidence.entries()) {
+      const item = page.locator('.evidence li').nth(i);
+      await expect(item.locator('strong')).toHaveText(copy.evidenceLabels[evidence.basis]);
+      await expect(item.locator('p')).toHaveText(evidence.claim);
+      await expect(item.locator('span')).toHaveText(evidence.versionOrDate);
+      if (evidence.source) {
+        await expect(item.locator('a')).toHaveAttribute('href', evidence.source);
+        await expect(item.locator('a')).toHaveAccessibleName('View evidence ' + evidence.claim);
+      } else await expect(item.locator('a')).toHaveCount(0);
+    }
+    if (!p.links.length) await expect(page.locator('.study a')).toHaveCount(1);
   }
 });
 

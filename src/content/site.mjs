@@ -6,7 +6,21 @@ export const destinations = {
   'Registry contract': repo + '/blob/main/docs/specifications/PROJECT_REGISTRY.md',
   'AI collaboration': repo + '/blob/main/AI_COLLABORATION.md',
   'Foundation test report': repo + '/blob/main/docs/task_reports/TASK_0.0_FOUNDATION_REPORT.md',
-  'Travis Borkholder on LinkedIn': 'https://www.linkedin.com/in/travis-borkholder'
+  'Travis Borkholder on LinkedIn': 'https://www.linkedin.com/in/travis-borkholder',
+  'Observatory registry evidence': 'https://github.com/tborkholder/the-observatory/blob/84338e5336d7278a3e7f2b9609a6a47542b66eff/docs/specifications/PROJECT_REGISTRY.md',
+  'Observatory chart architecture evidence': 'https://github.com/tborkholder/the-observatory/blob/84338e5336d7278a3e7f2b9609a6a47542b66eff/docs/architecture/STAR_CHART_ARCHITECTURE.md',
+  'Observatory collaboration evidence': 'https://github.com/tborkholder/the-observatory/blob/84338e5336d7278a3e7f2b9609a6a47542b66eff/AI_COLLABORATION.md',
+  'Observatory 0.3A tested CI run': 'https://github.com/tborkholder/the-observatory/actions/runs/52481237482',
+  'Galaxy component registrations': 'https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/galaxy_engine/static/galaxy_engine/js/GalaxyComponentsLoader.js',
+  'Galaxy runtime source': 'https://github.com/SYSCON-International/galaxy_engine/tree/e4cef76e67b789316c14be0dc8a72215fe9ce831/galaxy_engine/static/galaxy_engine/js',
+  'Galaxy test inventory': 'https://github.com/SYSCON-International/galaxy_engine/tree/e4cef76e67b789316c14be0dc8a72215fe9ce831/galaxy_engine/static/galaxy_engine/js/tests',
+  'Galaxy documentation inventory': 'https://github.com/SYSCON-International/galaxy_engine/tree/e4cef76e67b789316c14be0dc8a72215fe9ce831/documentation_app/templates/documentation_app/partials',
+  'Galaxy form implementation': 'https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/galaxy_engine/static/galaxy_engine/js/components/GalaxyInputBase.js',
+  'Galaxy state implementation': 'https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/galaxy_engine/static/galaxy_engine/js/GalaxyStateManager.js',
+  'Galaxy AI-assisted migration': 'https://github.com/SYSCON-International/galaxy_engine/commit/83b5dc604e1c59a8117fed75174d57ff657f18f3',
+  'Galaxy reviewed revision': 'https://github.com/SYSCON-International/galaxy_engine/tree/e4cef76e67b789316c14be0dc8a72215fe9ce831',
+  'Galaxy MIT license': 'https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/LICENSE',
+  'Galaxy package metadata': 'https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/pyproject.toml'
 };
 
 export const pages = {

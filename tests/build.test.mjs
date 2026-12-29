@@ -90,7 +90,7 @@ test('synthetic worlds join by ID, survive reorder and disappear on empty rebuil
     }
     assert.match(read('projects/index.html'), /href="\/projects\/example-world\/"/);
     assert.match(read('projects/stable/index.html'), /Second synthetic problem/);
-    assert.match(read('projects/stable/index.html'), /illustrative · fixture v1/);
+    assert.match(read('projects/stable/index.html'), /Illustrative \(not an actual outcome\)[\s\S]*fixture v1/);
     first ??= read(sceneFile);
     assert.equal(read(sceneFile), first);
     data.projects.reverse();
