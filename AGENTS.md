@@ -13,4 +13,4 @@ Read README.md, docs/CONSTITUTION.md, docs/architecture/ARCHITECTURE.md, docs/sp
 - Human owner approves production changes, publication of content, DNS/hosting cutover and substantive architectural rule changes. AI may propose and implement; do not assert owner acceptance without evidence.
 
 ## Current state
-Tasks 0.1A, 0.2 and 0.3A are accepted and merged. The owner approved publication of the three initial worlds and shared copy for 0.3B. Implementation review is pending. Use local preview. Task 0.3C requires separate authorization and content approval. Keep private drafts out of Git and CI artifacts. No deployment has been authorized.
+Tasks through 0.3B are accepted and merged. The owner approved the exact 0.3C professional content and public résumé and confirmed LinkedIn. Implementation review is pending. Use local preview. Changes to the PDF require fresh approval of the exact bytes. Task 0.4 requires separate authorization. Keep private drafts out of Git and CI artifacts. No deployment has been authorized.

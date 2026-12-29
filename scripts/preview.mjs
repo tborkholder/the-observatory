@@ -1,5 +1,7 @@
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
+import { readResume } from './resume.mjs';
+import { resumeAsset } from '../src/content/resume.mjs';
 import { modules, sceneFile } from './assets.mjs';
 
 const root = new URL('../dist/', import.meta.url);
@@ -25,19 +27,25 @@ if (review) {
   const commit = revision();
   const snapshot = verify(process.argv[3], commit, process.argv[4]);
   for (const [name, data] of snapshot) {
-    files.set('/' + name.replace(/index\.html$/, ''), [data, types[name.split('.').pop()]]);
+    files.set('/' + name.replace(/index\.html$/, ''), [data,
+      name === resumeAsset?.outputPath ? resumeAsset.mediaType : types[name.split('.').pop()]]);
   }
   console.log('Verified checkout:', commit);
-} else collect(root, '/');
+} else {
+  collect(root, '/');
+  const pdf = readResume(root, false);
+  if (pdf) files.set(resumeAsset.href, [pdf, resumeAsset.mediaType]);
+}
 if (!files.has('/') || !files.has('/404.html')) throw Error('Run npm run build first');
 
 createServer((req, res) => {
   const path = req.url.split('?')[0];
   const [file, type] = files.get(path) ?? files.get('/404.html');
   try {
-    const body = review ? file : readFileSync(file);
+    const body = Buffer.isBuffer(file) ? file : readFileSync(file);
     res.writeHead(files.has(path) && path !== '/404.html' ? 200 : 404, {
-      'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store',
+      'Content-Type': type === 'application/pdf' ? type : type + '; charset=utf-8',
+      'Content-Length': body.length, 'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex'
     });
     res.end(body);

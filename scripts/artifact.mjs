@@ -5,6 +5,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { projectPath, validateRegistry } from '../src/contracts/validate-registry.mjs';
 import registry from '../src/content/registry.json' with { type: 'json' };
+import { resumeAsset } from '../src/content/resume.mjs';
+import { checkResume } from './resume.mjs';
 import { pages } from '../src/content/site.mjs';
 import { modules, sceneFile } from './assets.mjs';
 
@@ -31,6 +33,7 @@ function expectedPaths() {
       throw Error('Unsafe expected path');
     }
   }
+  if (resumeAsset) names.push(resumeAsset.outputPath);
   if (new Set(names).size !== names.length) throw Error('Duplicate expected path');
   return names.sort();
 }
@@ -65,6 +68,7 @@ function snapshot(dist) {
   }
   visit('');
   for (const path of paths) if (!files.has(path)) throw Error('Missing dist file: ' + path);
+  if (resumeAsset) checkResume(files.get(resumeAsset.outputPath));
   return files;
 }
 

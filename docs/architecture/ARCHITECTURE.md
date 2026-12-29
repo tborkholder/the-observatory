@@ -63,7 +63,7 @@ docs/                     constitution, architecture, ADRs, specs, reports
 dist/                     generated; not committed
 ```
 
-Task 0.1A implements content, contracts, static pages, styles, build and preview scripts, and tests. Task 0.2 adds a homepage-only enhancement in `src/observatory/`. Demos and public downloads remain future work. See [ADR 0004](../decisions/0004-browser-checks.md) for development tools and the [specialized architecture](STAR_CHART_ARCHITECTURE.md), [design](../specifications/STAR_CHART_DESIGN.md) and [ADR 0005](../decisions/0005-canvas-dom-star-chart.md) for the chart.
+Task 0.1A implements content, contracts, static pages, styles, build and preview scripts, and tests. Task 0.2 adds a homepage-only enhancement in `src/observatory/`. Task 0.3C adds one [reviewed résumé download](../specifications/CONTENT_AND_EVIDENCE.md). Demos remain future work. See [ADR 0004](../decisions/0004-browser-checks.md) for development tools and the [specialized architecture](STAR_CHART_ARCHITECTURE.md), [design](../specifications/STAR_CHART_DESIGN.md) and [ADR 0005](../decisions/0005-canvas-dom-star-chart.md) for the chart.
 
 ## 5. Information architecture and URL contract
 | Route | Content | Non-JS behavior |

@@ -27,8 +27,8 @@ test('approved world identities, provenance, joins and shared route lists', () =
   assert.deepEqual(projectScene(registry).worlds.map(w => w.path), routes);
   const behind = pages.get('/behind-the-build/');
   assert.deepEqual([...behind.matchAll(/href="(https:\/\/[^"]+)"/g)].map(m => m[1]).slice(1),
-    ['Source on GitHub', 'Architecture', 'Registry contract', 'AI collaboration', 'Foundation test report']
-      .map(label => destinations[label]));
+    [destinations['Source on GitHub'], ...Object.entries(destinations)
+      .filter(([key]) => key.startsWith('Behind the Build — ')).map(([, href]) => href)]);
   for (const p of projects) {
     const html = pages.get(projectPath(p.slug));
     for (const value of [...p.tags, p.title, p.role, p.summary, ...Object.values(studies[p.id]),

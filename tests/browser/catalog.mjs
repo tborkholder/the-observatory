@@ -1,4 +1,5 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copySite, omitStoryLinks } from '../fixture-site.mjs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { join } from 'node:path';
@@ -10,7 +11,8 @@ export async function withCatalog(count, run) {
   const cwd = mkdtempSync(join(tmpdir(), 'chart-'));
   let server;
   try {
-    for (const dir of ['src', 'scripts']) cpSync(dir, join(cwd, dir), { recursive: true });
+    copySite(cwd);
+    omitStoryLinks(cwd);
     for (const [name, value] of Object.entries(synthetic(count))) {
       writeFileSync(join(cwd, 'src/content', name + '.json'), JSON.stringify(value));
     }

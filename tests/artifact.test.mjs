@@ -63,6 +63,7 @@ test('both sides reject missing, extra, edited, hard-linked and redirected outpu
   const attacks = [
     dir => rmSync(join(dir, 'index.html')),
     dir => writeFileSync(join(dir, 'site.css'), 'changed'),
+    dir => writeFileSync(join(dir, 'resume/extra.pdf'), 'extra'),
     dir => writeFileSync(join(dir, '.env'), 'test'),
     dir => mkdirSync(join(dir, 'empty')),
     dir => writeFileSync(join(dir, 'projects', 'test.html'), 'extra'),
@@ -116,7 +117,7 @@ test('dry run: verify before switching, reject damaged release and roll back fai
   function smoke(id) {
     assert.equal(active(), id);
     const live = windows ? join(root, active()) : current;
-    for (const name of paths) assert.equal(readFileSync(join(live, 'dist', name), 'utf8'), files.get(name));
+    for (const name of paths) assert.deepEqual(readFileSync(join(live, 'dist', name)), Buffer.from(files.get(name)));
   }
   switchTo(previous);
   assert.throws(() => switchTo(broken), /hash/);
@@ -130,4 +131,20 @@ test('dry run: verify before switching, reject damaged release and roll back fai
     switchTo(previous);
   }
   smoke(previous);
+});
+
+test('a replacement resume fails even with a matching manifest and digest', t => {
+  const { folder, dist } = fixture(t);
+  pack(dist, folder, files, info);
+  const manifest = join(folder, 'manifest.json');
+  const record = JSON.parse(readFileSync(manifest));
+  const entry = record.files.find(f => f.path.endsWith('.pdf'));
+  const path = join(folder, 'dist', entry.path);
+  const bytes = readFileSync(path);
+  bytes[100] ^= 1;
+  writeFileSync(path, bytes);
+  entry.sha256 = sha256(bytes);
+  const modified = JSON.stringify(record, null, 2) + '\n';
+  writeFileSync(manifest, modified);
+  assert.throws(() => verify(folder, commit, sha256(modified)), /Resume bytes/);
 });
