@@ -1,6 +1,6 @@
 # Task 0.3A — Repeatable review preview
 
-**Owner acceptance pending.** [PR #9](https://github.com/tborkholder/the-observatory/pull/9) on `feat/task-0.3a-review-preview` from main `9d2a5a8` after planning PR #7. Tooling `cbb586a`, guide `8b66e81`, tested correction `da95c1b5addfee36114cde7395459ac217d3a81f`. This report follows the verified candidate. Subsequent report-only commits generate a new test merge and artifact. Use each run's own SHA and digest.
+**Owner accepted Task 0.3A.** The owner confirmed PR #9 merged with passing checks and chose local review. [PR #9](https://github.com/tborkholder/the-observatory/pull/9) on `feat/task-0.3a-review-preview` from main `9d2a5a8` after planning PR #7. Tooling `cbb586a`, guide `8b66e81`, tested correction `da95c1b5addfee36114cde7395459ac217d3a81f`. This report follows the verified candidate. Subsequent report-only commits generate a new test merge and artifact. Use each run's own SHA and digest.
 
 ## Objective and scope
 
@@ -51,4 +51,4 @@ Windows Node 22.23.2 and npm 10.9.8. Baseline install, 23 Node checks and build 
 
 The temporary test verified two releases, refused a tampered third before switching, promoted a candidate, checked the files, forced a revision mismatch and restored the original verified release. Linux CI used atomic symlink rename. Windows simulated the switch with atomic pointer-file replacement. The documented host hash checker also passed offline against the local extracted copy. No test touched a service or production path.
 
-**Outstanding operational gate, blocks real staging.** Owner authorization, provider confirmation of host provenance and unique keys, live Caddy version and validation, listener and firewall checks, transfer, permissions, authenticated tunnel and actual host promotion, smoke tests and rollback were not performed. Use local review until those checks are independently satisfied. The example is not an applied configuration. Public HTTPS staging would need a separate reviewed plan. Owner review of the tooling remains pending independently of any hosting decision.
+**Outstanding operational gate, blocks real staging.** Owner authorization, provider confirmation of host provenance and unique keys, live Caddy version and validation, listener and firewall checks, transfer, permissions, authenticated tunnel and actual host promotion, smoke tests and rollback were not performed. Use local review until those checks are independently satisfied. The example is not an applied configuration. Public HTTPS staging would need a separate reviewed plan.

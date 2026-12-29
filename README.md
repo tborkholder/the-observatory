@@ -10,7 +10,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 
 ## Project state
 
-**Task 0.3A — review preview tooling under review.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The public résumé and launch are pending. The site has not been deployed.
+**Task 0.3B — three initial worlds under review.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The public résumé and launch are pending. The site has not been deployed.
 
 - Intended production domain: https://theborkholder.com (deployment pending).
 - Professional profile: https://www.linkedin.com/in/travis-borkholder
@@ -22,7 +22,8 @@ The site is deliberately usable without its animated experience. A recruiter can
 - [Completed Task 0.1A](docs/task_reports/TASK_0.1A_REPORT.md)
 - [Task 0.2 interactive star chart](docs/tasks/TASK_0.2_INTERACTIVE_STAR_CHART.md)
 - [Task 0.3 plan](docs/tasks/TASK_0.3_CONTENT_AND_EVIDENCE.md)
-- [First slice: 0.3A review preview](docs/tasks/TASK_0.3A_REVIEW_PREVIEW.md)
+- [Accepted Task 0.3A review preview](docs/task_reports/TASK_0.3A_REPORT.md)
+- [Task 0.3B initial worlds and evidence](docs/tasks/TASK_0.3B_INITIAL_WORLDS.md)
 - [Review preview architecture](docs/architecture/REVIEW_PREVIEW.md)
 - [Content and evidence](docs/specifications/CONTENT_AND_EVIDENCE.md)
 - [Star chart architecture](docs/architecture/STAR_CHART_ARCHITECTURE.md) and [visual/interaction design](docs/specifications/STAR_CHART_DESIGN.md)

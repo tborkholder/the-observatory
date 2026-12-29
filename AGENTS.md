@@ -13,4 +13,4 @@ Read README.md, docs/CONSTITUTION.md, docs/architecture/ARCHITECTURE.md, docs/sp
 - Human owner approves production changes, publication of content, DNS/hosting cutover and substantive architectural rule changes. AI may propose and implement; do not assert owner acceptance without evidence.
 
 ## Current state
-Task 0.1A static shell and Task 0.2 star chart are accepted and merged. Task 0.3 is proposed in docs/milestones/ROADMAP.md and its linked task briefs. Start 0.3A only after planning PR acceptance; 0.3B/C require separate explicit content approval. Public Git branches and artifacts are not private editorial workspaces. Do not describe production deployment as complete.
+Tasks 0.1A, 0.2 and 0.3A are accepted and merged. The owner approved publication of the three initial worlds and shared copy for 0.3B. Implementation review is pending. Use local preview. Task 0.3C requires separate authorization and content approval. Keep private drafts out of Git and CI artifacts. No deployment has been authorized.
