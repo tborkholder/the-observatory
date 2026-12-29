@@ -1,3 +1,6 @@
+import professional from './professional.json' with { type: 'json' };
+export const { pages, aiEngineeringAdditionalAction } = professional;
+
 export const origin = 'https://theborkholder.com';
 const repo = 'https://github.com/tborkholder/the-observatory';
 export const destinations = {
@@ -20,12 +23,15 @@ export const destinations = {
   'Galaxy AI-assisted migration': 'https://github.com/SYSCON-International/galaxy_engine/commit/83b5dc604e1c59a8117fed75174d57ff657f18f3',
   'Galaxy reviewed revision': 'https://github.com/SYSCON-International/galaxy_engine/tree/e4cef76e67b789316c14be0dc8a72215fe9ce831',
   'Galaxy MIT license': 'https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/LICENSE',
-  'Galaxy package metadata': 'https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/pyproject.toml'
-};
-
-export const pages = {
-  '/about/': ['About', 'I’m Travis Borkholder, a software engineer and creator. I’m interested in how software systems work and how people explore them. This portfolio brings those questions together.', 'Career history and project credits are pending review.'],
-  '/resume/': ['Résumé', 'My public résumé is pending review. In the meantime, the project index includes my role and the design decisions behind each project.'],
-  '/contact/': ['Contact', 'For professional inquiries, you can reach me on LinkedIn.'],
-  '/behind-the-build/': ['Behind the Build', 'The foundation includes a registry contract and automated checks. This preview adds static HTML routes and an optional home chart. Production release is pending.', 'AI assisted with the code and tests. Travis sets the direction and reviews the work before publication. The links below document the public baseline.']
+  'Galaxy package metadata': 'https://github.com/SYSCON-International/galaxy_engine/blob/e4cef76e67b789316c14be0dc8a72215fe9ce831/pyproject.toml',
+  "Behind the Build — AI collaboration policy": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/AI_COLLABORATION.md",
+  "Behind the Build — Project constitution": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/CONSTITUTION.md",
+  "Behind the Build — Architecture": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/architecture/ARCHITECTURE.md",
+  "Behind the Build — Example task specification": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/tasks/TASK_0.3B_INITIAL_WORLDS.md",
+  "Behind the Build — Canvas and DOM architecture decision": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/decisions/0005-canvas-dom-star-chart.md",
+  "Behind the Build — Verified review artifact decision": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/decisions/0006-review-artifacts-and-private-staging.md",
+  "Behind the Build — Review-preview task report": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/task_reports/TASK_0.3A_REPORT.md",
+  "Behind the Build — Initial worlds task report": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/task_reports/TASK_0.3B_REPORT.md",
+  "Behind the Build — Reviewed pull request #10": "https://github.com/tborkholder/the-observatory/pull/10",
+  "Behind the Build — Task 0.3B GitHub Actions run": "https://github.com/tborkholder/the-observatory/actions/runs/52495253693"
 };

@@ -1,5 +1,6 @@
+import { resumeAsset, pendingText } from '../content/resume.mjs';
 import { projectPath } from '../contracts/validate-registry.mjs';
-import { origin, destinations, pages } from '../content/site.mjs';
+import { origin, aiEngineeringAdditionalAction, pages } from '../content/site.mjs';
 import copy from '../content/publicCopy.json' with { type: 'json' };
 
 export const sections = copy.studyHeadings;
@@ -8,7 +9,6 @@ const nav = { '/': 'Home', '/projects/': 'Projects', '/about/': 'About',
 export const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 const link = (href, label) => `<a tabindex="0" href="${escape(href)}">${escape(label)}</a>`;
-const source = label => link(destinations[label], label);
 const metadata = p => `<span class="label">${escape(p.category.replace('-', ' '))} · ${escape(p.status.replace('-', ' '))}</span>`;
 
 function document(path, title, description, body) {
@@ -75,6 +75,34 @@ function detail(p, study) {
     </div></article>`;
 }
 
+function actions(items) {
+  const links = items.map(({ label, href, kind }) => {
+    if (kind === 'link') return link(href, label);
+    if (kind === 'download' && !resumeAsset) return `<p>${escape(pendingText)}</p>`;
+    const download = kind === 'download'
+      ? ` download="${escape(resumeAsset.downloadName)}" type="${escape(resumeAsset.mediaType)}" aria-describedby="pdf-info"`
+      : '';
+    const button = `<a tabindex="0" class="primary" href="${escape(href)}"${download}>${escape(label)}</a>`;
+    return download ? `<div>${button}<p id="pdf-info">${escape(resumeAsset.label)}</p></div>` : button;
+  }).join('');
+  return links ? `<div class="links">${links}</div>` : '';
+}
+
+function professional(path, page) {
+  const list = path === '/behind-the-build/' ? 'ol' : 'ul';
+  return `<article class="professional">
+    <h1>${escape(page.title)}</h1>
+    <p class="study-summary">${escape(page.intro)}</p>
+    ${actions(page.actions)}
+    ${page.sections.map(({ heading, paragraphs, items, links }) => `<section>
+      <h2>${escape(heading)}</h2>
+      ${paragraphs.map(p => `<p>${escape(p)}</p>`).join('')}
+      ${items.length ? `<${list}>${items.map(i => `<li>${escape(i)}</li>`).join('')}</${list}>` : ''}
+      ${actions(links)}
+    </section>`).join('')}
+  </article>`;
+}
+
 function collection(projects, ai) {
   const integrated = projects.filter(p => p.category === 'ai-engineering');
   const assisted = projects.filter(p => p.category !== 'ai-engineering' && p.tags.includes('AI-assisted development'));
@@ -83,7 +111,8 @@ function collection(projects, ai) {
     <section class="collection"><h2>${escape(ai.assistedHeading)}</h2>
       ${list(assisted, escape(ai.assistedEmpty), 'h3')}</section>
     <section class="collection"><h2>${escape(ai.integratedHeading)}</h2>
-      ${list(integrated, escape(ai.integratedEmpty), 'h3')}</section>`;
+      ${list(integrated, escape(ai.integratedEmpty), 'h3')}</section>
+    ${actions([aiEngineeringAdditionalAction])}`;
 }
 
 // Reserve authored values before qualifying duplicates, independent of registry order.
@@ -157,16 +186,8 @@ export function render(projects, studies) {
   for (const p of projects) {
     add(projectPath(p.slug), p.title + ' | Case study', p.summary, detail(p, studies[p.id]));
   }
-  const extras = {
-    '/about/': link('/projects/', 'Browse projects'),
-    '/contact/': source('Travis Borkholder on LinkedIn'),
-    '/resume/': link('/projects/', 'Explore projects'),
-    '/behind-the-build/': ['Source on GitHub', 'Architecture', 'Registry contract', 'AI collaboration',
-      'Foundation test report'].map(source).join('')
-  };
-  for (const [path, [title, ...paragraphs]] of Object.entries(pages)) {
-    add(path, title, paragraphs[0], `<article><h1>${title}</h1>${paragraphs.map(t => `<p>${escape(t)}</p>`).join('')}
-      <div class="links">${extras[path]}</div></article>`);
+  for (const [path, page] of Object.entries(pages)) {
+    add(path, page.title, page.description, professional(path, page));
   }
   add('/404.html', 'Page not found', 'This address does not match a page in the Observatory.',
     '<p class="label">404</p><h1>Page not found</h1><p>Try the <a tabindex="0" href="/projects/">project index</a> or <a tabindex="0" href="/">return home</a>.</p>');

@@ -238,3 +238,25 @@ button[aria-disabled="true"] { color: #a2b1cc; border-color: var(--line); cursor
 @media (min-width: 60rem) {
   .study-body:has(.evidence) { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr) }
 }
+
+.professional { max-width: 56rem }
+.professional > .study-summary { max-width: 60ch }
+.professional > .links { gap: .75rem 1.5rem; align-items: baseline }
+.professional > .links > div { max-width: 100% }
+#pdf-info { margin: .6rem 0 0; font-size: .9rem }
+.professional section {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+.professional h2 { margin: 0; line-height: 1.25; text-wrap: balance }
+.professional :is(ol,ul) { padding-left: 1.3rem }
+.professional li + li { margin-top: .75rem }
+.professional li::marker { color: var(--mint); font-weight: 600 }
+.professional section .links { margin-top: .5rem; column-gap: 1.25rem }
+.professional section :last-child { margin-bottom: 0 }
+@media (min-width: 54rem) {
+  .professional section { display: grid; grid-template-columns: 1fr 2.3fr; column-gap: var(--gap) }
+  .professional section > :not(h2) { grid-column: 2 }
+  .professional section > :nth-child(2) { margin-top: 0 }
+}

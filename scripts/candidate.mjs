@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { validateRegistry } from '../src/contracts/validate-registry.mjs';
-import { origin, destinations } from '../src/content/site.mjs';
+import { validatePages } from '../src/contracts/validate-pages.mjs';
+import { readResume } from './resume.mjs';
+import { resumeAsset } from '../src/content/resume.mjs';
+import { origin, destinations, pages, aiEngineeringAdditionalAction } from '../src/content/site.mjs';
 import { escape, render, sections } from '../src/pages/shell.mjs';
 import { projectScene } from '../src/observatory/model.mjs';
 import { modules, sceneFile } from './assets.mjs';
@@ -41,6 +44,8 @@ for (const { id, links, evidence } of registry.projects) {
 // The registry and HTTPS allowlist above must still match exactly as raw URLs.
 const reviewedAttributes = new Set([...reviewed].map(escape));
 const scene = projectScene(registry);
+validatePages(pages, aiEngineeringAdditionalAction, scene.worlds.map(world => world.path));
+const pdf = readResume(new URL('../', import.meta.url));
 const documents = render(registry.projects, studies);
 const routes = [...documents.keys()].filter(path => path !== '/404.html');
 const files = new Map([
@@ -51,6 +56,7 @@ const files = new Map([
 ${routes.map(path => `<url><loc>${origin}${path}</loc></url>`).join('\n')}
 </urlset>`]
 ]);
+if (pdf) files.set(resumeAsset.outputPath, pdf);
 for (const world of scene.worlds) {
   if (!documents.has(world.path)) throw Error('Missing scene route: ' + world.path);
 }
@@ -74,7 +80,8 @@ for (const [path, html] of documents) {
   }
   if (path !== '/404.html' && !/^\/(?:[a-z0-9-]+\/)*$/.test(path)) throw Error('Unsafe route: ' + path);
   for (const [, href] of html.matchAll(/(?:href|src)="([^"]*)"/g)) {
-    if ((path === '/' && href === '/observatory/entry.mjs') ||
+    if ((path === '/resume/' && pdf && href === resumeAsset.href) ||
+        (path === '/' && href === '/observatory/entry.mjs') ||
         href === '#main' || href === origin + path || routes.includes(href) ||
         href === '/site.css' || href === '/planet.svg' || reviewedAttributes.has(href)) continue;
     throw Error(`Broken link on ${path}: ${href}`);

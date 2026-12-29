@@ -1,7 +1,9 @@
+import { pendingText, reviewedResume } from '../src/content/resume.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copySite, omitStoryLinks } from './fixture-site.mjs';
+import { linkSync, mkdirSync, renameSync, symlinkSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import fixture from './fixtures/project-registry.json' with { type: 'json' };
@@ -12,10 +14,11 @@ import { modules, sceneFile } from '../scripts/assets.mjs';
 function sandbox(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'observatory-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  for (const dir of ['src', 'scripts']) cpSync(dir, join(cwd, dir), { recursive: true });
+  copySite(cwd);
   const output = join(cwd, 'dist');
-  const read = name => readFileSync(join(output, name), 'utf8');
+  const read = name => readFileSync(join(output, name), name.endsWith('.pdf') ? null : 'utf8');
   function build(data, studies, failure) {
+    if (data) omitStoryLinks(cwd);
     for (const [key, value] of Object.entries({ registry: data, studies })) {
       if (value !== undefined) writeFileSync(join(cwd, 'src/content', key + '.json'), JSON.stringify(value));
     }
@@ -32,7 +35,7 @@ function sandbox(t) {
         return [name.replaceAll('\\', '/'), read(name)];
       }));
   }
-  return { build, read, snapshot, site: join(cwd, 'src/content/site.mjs') };
+  return { cwd, build, read, snapshot, site: join(cwd, 'src/content/site.mjs') };
 }
 
 const study = { problem: 'Synthetic problem', design: 'Illustrative design',
@@ -62,7 +65,7 @@ test('public build is deterministic with unique metadata and working internal li
   }
   assert.equal(titles.size, paths.length);
   assert.equal(descriptions.size, paths.length);
-  assert.doesNotMatch(files['sitemap.xml'], /404/);
+  assert.doesNotMatch(files['sitemap.xml'], /404|\.pdf/);
   assert.match(files['404.html'], /Page not found/);
   for (const [name, html] of Object.entries(files)) {
     if (!name.endsWith('.html')) continue;
@@ -163,4 +166,71 @@ test('invalid input fails before replacing a successful build', t => {
       .map(href => [{ links: [{ ...p.links[0], href }] }, /safe relative|Unreviewed|Broken link/])
   ]) build({ schemaVersion: 1, projects: [{ ...p, ...patch }] }, studies, error);
   assert.deepEqual(snapshot(), before);
+});
+
+test('invalid professional links and PDF sources cannot replace valid output', t => {
+  const { cwd, build, snapshot } = sandbox(t);
+  build();
+  const before = snapshot();
+  const file = join(cwd, reviewedResume.sourcePath);
+  const good = readFileSync(file);
+  assert.equal(Object.keys(before).length, 22);
+  assert.deepEqual(before[reviewedResume.outputPath], good);
+  const pageFile = join(cwd, 'src/content/professional.json');
+  const original = readFileSync(pageFile);
+  const content = JSON.parse(original);
+  content.pages['/resume/'].actions[0].href = '/other.pdf';
+  writeFileSync(pageFile, JSON.stringify(content));
+  build(undefined, undefined, /Invalid professional/);
+  writeFileSync(pageFile, original);
+  const reject = () => {
+    build(undefined, undefined, /resume|Resume/);
+    assert.deepEqual(snapshot(), before);
+  };
+  const changed = Buffer.from(good);
+  changed[100] ^= 1;
+  for (const bytes of [changed, Buffer.alloc(good.length), Buffer.concat([good, Buffer.of(0)])]) {
+    writeFileSync(file, bytes);
+    reject();
+  }
+  rmSync(file);
+  reject();
+  mkdirSync(file);
+  reject();
+  rmSync(file, { recursive: true });
+  writeFileSync(file, good);
+  const alias = join(cwd, 'alias');
+  linkSync(file, alias);
+  reject();
+  rmSync(alias);
+  const parent = join(cwd, 'public/resume');
+  renameSync(parent, alias);
+  symlinkSync(alias, parent, 'junction');
+  reject();
+});
+
+test('pending approval excludes the asset from build and verification', t => {
+  const { cwd, build, read, snapshot } = sandbox(t);
+  const config = join(cwd, 'src/content/resume.mjs');
+  const source = readFileSync(config, 'utf8');
+  build();
+  const before = snapshot();
+  writeFileSync(config, source.replace('= reviewedResume;', '= { ...reviewedResume, href: "/other.pdf" };'));
+  build(undefined, undefined, /Invalid resume approval/);
+  writeFileSync(config, source.replace('= reviewedResume;', '= null;'));
+  build(undefined, undefined, /Unexpected or invalid resume file/);
+  assert.deepEqual(snapshot(), before);
+  rmSync(join(cwd, reviewedResume.sourcePath));
+  build();
+  assert.equal(Object.keys(snapshot()).length, 21);
+  assert.doesNotMatch(read('resume/index.html'), /download=|\.pdf/);
+  assert.ok(read('resume/index.html').includes(pendingText));
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { files } from './scripts/candidate.mjs';
+    import { pack, verify, paths } from './scripts/artifact.mjs';
+    const commit = 'b'.repeat(40);
+    const hash = pack('dist', 'review', files, { commit });
+    if (paths.some(p => p.endsWith('.pdf')) || verify('review', commit, hash).size !== 21) process.exit(1);
+  `], { cwd, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
 });

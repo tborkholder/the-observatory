@@ -1,0 +1,321 @@
+{
+  "pages": {
+    "/about/": {
+      "title": "About",
+      "description": "Meet Travis Borkholder, a software engineer focused on reusable platforms, developer experience and creative technology.",
+      "intro": "I’m Travis Borkholder, a software engineer and creator. I build reusable software infrastructure, interactive applications and tools that make complex development more manageable.",
+      "actions": [
+        {
+          "label": "Explore my projects",
+          "href": "/projects/",
+          "kind": "primary"
+        },
+        {
+          "label": "View résumé",
+          "href": "/resume/",
+          "kind": "link"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "How I approach engineering",
+          "paragraphs": [
+            "I like to understand the problem before choosing the technology. When a challenge repeats across applications, I look for a reusable architecture that makes the next solution easier to build and maintain.",
+            "I’m drawn to the combination of engineering and creativity: systems should be dependable, but the experience of using them can still be imaginative."
+          ],
+          "items": [],
+          "links": []
+        },
+        {
+          "heading": "Professional experience",
+          "paragraphs": [
+            "From July 2021 to November 2026, I worked as a Software Engineer at SYSCON International, creating and maintaining enterprise frontend applications and contributing to Django backend work. Two of my major projects were Galaxy Engine, a browser-native component framework, and a configuration-driven customer dashboard platform.",
+            "Earlier in my career, I built SharePoint applications at Jekt Design and worked in IT and infrastructure support. That experience shaped how I think about both software and the people who depend on it."
+          ],
+          "items": [],
+          "links": [
+            {
+              "label": "Galaxy Engine",
+              "href": "/projects/galaxy-engine/",
+              "kind": "link"
+            },
+            {
+              "label": "Customer Dashboard Platform",
+              "href": "/projects/customer-dashboard/",
+              "kind": "link"
+            }
+          ]
+        },
+        {
+          "heading": "What I’m building toward",
+          "paragraphs": [
+            "I’m interested in frontend platforms, full-stack development, developer tools and the growing role of AI in engineering. I use AI as a collaborator in planning, implementation and review, while retaining responsibility for technical choices and acceptance decisions.",
+            "The Observatory is a living example of that approach. I want it to show not just what I have built, but how I think, work and learn."
+          ],
+          "items": [],
+          "links": [
+            {
+              "label": "The Observatory case study",
+              "href": "/projects/the-observatory/",
+              "kind": "link"
+            },
+            {
+              "label": "AI Engineering",
+              "href": "/ai-engineering/",
+              "kind": "link"
+            }
+          ]
+        }
+      ]
+    },
+    "/resume/": {
+      "title": "Résumé",
+      "description": "Travis Borkholder’s professional résumé, engineering focus and selected work.",
+      "intro": "Software engineer with more than five years of enterprise web application experience, focused on frontend platforms, reusable architecture, Python/Django development and human-led AI-assisted engineering.",
+      "actions": [
+        {
+          "label": "Download résumé (PDF)",
+          "href": "/resume/travis-borkholder-resume.pdf",
+          "kind": "download"
+        },
+        {
+          "label": "Contact me",
+          "href": "/contact/",
+          "kind": "link"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Engineering focus",
+          "paragraphs": [],
+          "items": [
+            "JavaScript, HTML, CSS/SCSS, Web Components and native browser APIs",
+            "Python, Django, SQL, PostgreSQL, REST APIs, JSON and WebSockets",
+            "Configuration-driven systems, reusable application infrastructure and developer experience",
+            "Git, GitHub Actions, Vitest, Playwright and AI-assisted development"
+          ],
+          "links": []
+        },
+        {
+          "heading": "Experience at a glance",
+          "paragraphs": [],
+          "items": [
+            "SYSCON International, Inc. — Software Engineer · Jul 2021 – Nov 2026",
+            "Jekt Design — Developer · Feb 2018 – Jul 2019",
+            "Rieth-Riley Construction Co., Inc. — IT Support Specialist · May 2016 – Nov 2018",
+            "PC Help! — IT/IS Support Specialist · Mar 2015 – Mar 2016",
+            "PC Direct — Computer Repair Specialist · Jan 2011 – Oct 2014"
+          ],
+          "links": []
+        },
+        {
+          "heading": "Selected work",
+          "paragraphs": [
+            "The case studies explain the architecture, my role, the evidence behind the claims and the limits of each project."
+          ],
+          "items": [],
+          "links": [
+            {
+              "label": "Galaxy Engine",
+              "href": "/projects/galaxy-engine/",
+              "kind": "link"
+            },
+            {
+              "label": "Customer Dashboard Platform",
+              "href": "/projects/customer-dashboard/",
+              "kind": "link"
+            },
+            {
+              "label": "The Observatory",
+              "href": "/projects/the-observatory/",
+              "kind": "link"
+            }
+          ]
+        },
+        {
+          "heading": "Education and selected credentials",
+          "paragraphs": [],
+          "items": [
+            "Ivy Tech Community College — Associate degree in Software Development (2018); Java Application Development and Web Foundation certificates (2017).",
+            "Coursera — Django for Everybody and PostgreSQL for Everybody specializations (2021); Python for Everybody specialization (2020)."
+          ],
+          "links": []
+        }
+      ]
+    },
+    "/contact/": {
+      "title": "Contact",
+      "description": "Connect with Travis Borkholder about software engineering and professional opportunities.",
+      "intro": "I’m open to conversations about software engineering, frontend platforms, full-stack development and creative technology.",
+      "actions": [
+        {
+          "label": "Connect on LinkedIn",
+          "href": "https://www.linkedin.com/in/travis-borkholder",
+          "kind": "primary"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Explore my work",
+          "paragraphs": [
+            "If you’re evaluating my experience or considering working together, my project case studies and résumé provide a good starting point."
+          ],
+          "items": [],
+          "links": [
+            {
+              "label": "View résumé",
+              "href": "/resume/",
+              "kind": "link"
+            },
+            {
+              "label": "Browse projects",
+              "href": "/projects/",
+              "kind": "link"
+            },
+            {
+              "label": "Behind the Build",
+              "href": "/behind-the-build/",
+              "kind": "link"
+            }
+          ]
+        }
+      ]
+    },
+    "/behind-the-build/": {
+      "title": "Behind the Build",
+      "description": "The engineering process, architecture and review evidence behind the Observatory.",
+      "intro": "The Observatory is both a portfolio and a working example of human-led AI-assisted software engineering. I designed the product direction, set its architectural boundaries and use AI collaborators to help turn ideas into reviewed, tested software.",
+      "actions": [
+        {
+          "label": "Explore the public repository",
+          "href": "https://github.com/tborkholder/the-observatory",
+          "kind": "primary"
+        },
+        {
+          "label": "Read the Observatory case study",
+          "href": "/projects/the-observatory/",
+          "kind": "link"
+        }
+      ],
+      "sections": [
+        {
+          "heading": "Who does what",
+          "paragraphs": [
+            "I am the project owner. I choose the problems to solve, approve architectural decisions, review the candidate, and decide what is accepted and released.",
+            "ChatGPT, which I call Aurelia, helps me explore ideas, refine the design, write specifications and review the results. Codex implements bounded tasks, writes tests, and reports what actually passed, failed or remains unverified. AI output is a proposal until it has been evaluated."
+          ],
+          "items": [],
+          "links": [
+            {
+              "label": "AI collaboration policy",
+              "href": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/AI_COLLABORATION.md",
+              "kind": "link"
+            }
+          ]
+        },
+        {
+          "heading": "From idea to accepted change",
+          "paragraphs": [],
+          "items": [
+            "Define the objective and constraints in a written task with explicit acceptance criteria.",
+            "Make architectural decisions before adding complexity; record meaningful choices and trade-offs.",
+            "Implement on a short-lived branch, run the relevant checks, and document the actual results.",
+            "Review the working preview, public content, source and evidence before the owner accepts or merges the change."
+          ],
+          "links": [
+            {
+              "label": "Project constitution",
+              "href": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/CONSTITUTION.md",
+              "kind": "link"
+            },
+            {
+              "label": "Architecture",
+              "href": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/architecture/ARCHITECTURE.md",
+              "kind": "link"
+            },
+            {
+              "label": "Example task specification",
+              "href": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/tasks/TASK_0.3B_INITIAL_WORLDS.md",
+              "kind": "link"
+            }
+          ]
+        },
+        {
+          "heading": "Two decisions that shape this site",
+          "paragraphs": [
+            "The site uses a static build with permanent HTML project routes. Canvas renders the optional star chart while ordinary native controls and links preserve navigation. The experience remains usable without JavaScript.",
+            "Rather than deploying automatically from every AI-generated change, continuous integration packages a tested candidate with a SHA-256 manifest. A human can review the exact artifact before accepting any release."
+          ],
+          "items": [],
+          "links": [
+            {
+              "label": "Canvas and DOM architecture decision",
+              "href": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/decisions/0005-canvas-dom-star-chart.md",
+              "kind": "link"
+            },
+            {
+              "label": "Verified review artifact decision",
+              "href": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/decisions/0006-review-artifacts-and-private-staging.md",
+              "kind": "link"
+            }
+          ]
+        },
+        {
+          "heading": "Evidence from the build",
+          "paragraphs": [
+            "During review-preview development, a Linux-specific symlink validation defect was discovered, fixed and covered by a regression test. Recording the failure and the correction is part of the process, not something to hide.",
+            "The final Task 0.3B pull-request run recorded 30 passing Node tests, 48 passing browser scenarios across Chromium, Firefox and WebKit, and a 21-file verified review artifact. These results apply to the tested merge revision 18a16b0; they are not a guarantee of universal accessibility or production readiness."
+          ],
+          "items": [],
+          "links": [
+            {
+              "label": "Review-preview task report",
+              "href": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/task_reports/TASK_0.3A_REPORT.md",
+              "kind": "link"
+            },
+            {
+              "label": "Initial worlds task report",
+              "href": "https://github.com/tborkholder/the-observatory/blob/1f251f8f3c2e325e538736daf1e3b7873c17bba2/docs/task_reports/TASK_0.3B_REPORT.md",
+              "kind": "link"
+            },
+            {
+              "label": "Reviewed pull request #10",
+              "href": "https://github.com/tborkholder/the-observatory/pull/10",
+              "kind": "link"
+            },
+            {
+              "label": "Task 0.3B GitHub Actions run",
+              "href": "https://github.com/tborkholder/the-observatory/actions/runs/52495253693",
+              "kind": "link"
+            }
+          ]
+        },
+        {
+          "heading": "Accountability and limits",
+          "paragraphs": [
+            "The public repository contains reviewed code, decisions, reports and approved portfolio content. I keep private conversations, employer materials, credentials and personal data outside that history.",
+            "The Observatory is still in development. A passing test suite or an AI-generated implementation is not a substitute for review, accessibility testing or an authorized production release."
+          ],
+          "items": [],
+          "links": [
+            {
+              "label": "AI Engineering",
+              "href": "/ai-engineering/",
+              "kind": "link"
+            },
+            {
+              "label": "Explore the project worlds",
+              "href": "/projects/",
+              "kind": "link"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "aiEngineeringAdditionalAction": {
+    "label": "See how the Observatory is built",
+    "href": "/behind-the-build/",
+    "kind": "link"
+  }
+}
