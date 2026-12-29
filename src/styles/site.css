@@ -1,0 +1,110 @@
+:root {
+  color-scheme: dark;
+  --night: #070e1d;
+  --ink: #f3f7ff;
+  --body: #c2cfe3;
+  --mint: #90f2dd;
+  --line: #31435f;
+  --gap: clamp(1rem, 3vw, 2.5rem);
+  font: 112.5%/1.6 system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+body {
+  margin: auto;
+  width: min(90%, 68rem);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+  color: var(--body);
+  background:
+    radial-gradient(ellipse at 78% 22%, #10315966, transparent 50%),
+    radial-gradient(1px 1px at 22px 45px, #acddff99, transparent) 0 0 / 123px 159px,
+    radial-gradient(1.3px 1.3px at 77px 34px, #dfedff88, transparent) 0 0 / 203px 133px,
+    radial-gradient(1px 1px at 35px 20px, #b5dfff99, transparent) 0 0 / 81px 97px,
+    var(--night);
+}
+main { flex: 1; padding-block: clamp(2rem, 6vw, 5rem) }
+header, footer, nav, .links, .brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem var(--gap);
+}
+header, footer {
+  justify-content: space-between;
+  padding-block: 1rem;
+  font-size: .88rem;
+}
+header { border-bottom: 1px solid var(--line) }
+footer { border-top: 1px solid var(--line) }
+nav { column-gap: clamp(.9rem, 2vw, 1.6rem) }
+a {
+  scroll-margin: .6rem;
+  color: var(--mint);
+  text-underline-offset: .3em;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+}
+nav a, .brand, .worlds a { color: var(--ink); text-decoration: none }
+.brand { font-size: 1.1rem; font-weight: 650; gap: .55rem; letter-spacing: -.03em }
+.brand span { color: var(--mint); font-size: 1.9rem }
+a:hover, [aria-current] { color: var(--mint); text-decoration: underline }
+:focus-visible { outline: 3px solid #ffdb83; outline-offset: 3px }
+.skip { position: absolute; top: -20rem; padding: .6rem; background: var(--night) }
+.skip:focus { top: 1rem }
+h1, h2, h3 { color: var(--ink); line-height: 1.1; letter-spacing: -.035em; margin: 0 }
+h1 { font: 500 clamp(2.1rem, 6vw, 4.9rem)/1.05 Georgia, serif; margin-block: .35em }
+em { color: var(--mint) }
+h2, h3 { font-size: clamp(1.4rem, 3vw, 2rem) }
+article { max-width: 64ch; margin: auto }
+article h2 { margin-top: 1.5em; font-size: 1.45rem }
+.hero {
+  display: grid;
+  grid-template-columns: 1.06fr 1fr;
+  align-items: center;
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+.hero img { width: 100%; height: auto }
+.hero p:not(.label) { max-width: 45ch }
+.label {
+  color: var(--mint);
+  font: 600 .73rem/1.6 ui-monospace, Consolas, monospace;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.links { margin-top: 1.6rem }
+.primary {
+  background: var(--mint);
+  color: var(--night);
+  font-weight: 650;
+  padding: .7rem 1.25rem;
+  border-radius: 2rem;
+  text-decoration: none;
+}
+.primary:hover { background: white; color: var(--night) }
+.worlds { list-style: none; padding: 0; margin: 1.5rem 0 0 }
+.worlds li {
+  position: relative;
+  padding: var(--gap);
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+  border-radius: .9rem;
+  background: linear-gradient(110deg, #10213b, #101b3088);
+}
+.worlds a::after { content: ''; position: absolute; inset: 0 }
+.worlds a::before { content: '↗'; position: absolute; right: var(--gap); color: var(--mint) }
+.worlds :is(h2,h3) { padding-right: 2rem; margin-top: .4rem }
+.worlds p { max-width: 68ch; margin: .5rem 0 0 }
+.role { font-size: .88rem }
+@media (max-width: 46rem) {
+  .hero { grid-template-columns: 100%; margin-bottom: 1.25rem }
+  .hero img { width: min(90%, 19rem); justify-self: center }
+  h1 { font-size: clamp(1.8rem, 10vw, 3.6rem) }
+  header, nav { justify-content: center }
+  header { flex-direction: column }
+  nav { font-size: .83rem }
+  .brand { justify-content: center }
+}

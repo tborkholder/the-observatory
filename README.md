@@ -10,7 +10,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 
 ## Project state
 
-**Foundation v0.1 — pre-implementation.** The initial VPS and private Caddy smoke test have been verified by the owner; the production site has not been deployed. A private visual concept has already been tested on desktop. It is not the production application. This repository records the initial engineering baseline and contracts; production UI, deployment and browser acceptance are planned for milestone 0.1 onward. There is no claim that the site is complete.
+**Task 0.1A — static preview for review.** The registry generates a project index and individual HTML case studies. The landing illustration is original static SVG. The interactive chart, public résumé and launch remain pending. The site has not been deployed.
 
 - Intended production domain: https://theborkholder.com (deployment pending).
 - Professional profile: https://www.linkedin.com/in/travis-borkholder
@@ -24,15 +24,22 @@ The site is deliberately usable without its animated experience. A recruiter can
 - [Development rules for humans and agents](AGENTS.md)
 - [Decision records](docs/decisions/0001-static-progressive-enhancement.md)
 
-## Local foundation checks
+## Local preview and checks
 
-Requires Node.js 22 or newer (tested locally with the available Node version; CI will target Node 22). No runtime framework or dependencies are required for this foundation.
+Use Node.js 22.12.0+ and npm (on Windows use `npm.cmd` and `npx.cmd` if needed). The build and preview use only Node. Playwright and axe are locked development tools for browser and accessibility regression checks.
 
 ```sh
+npm ci
 npm test
+npm run build
+npx playwright install chromium firefox webkit
+npm run test:browser
+npm run preview
 ```
 
-The checks exercise the project registry contract and verify the core documentation exists. They are not browser tests, a production build or a release certification. The first implementation milestone adds the web application and browser tests.
+On Linux use `npx playwright install --with-deps chromium firefox webkit` for system libraries. Browser tests start their own server. Stop any preview first. Preview binds only to [127.0.0.1:4173](http://127.0.0.1:4173/). Rebuild and restart after edits. Each successful build replaces the disposable `dist/` folder. Keep previews local. Canonicals and the sitemap describe intended paths only. All pages request no indexing pending release review.
+
+Add a public-safe record to [registry.json](src/content/registry.json) and a plain-text entry in [studies.json](src/content/studies.json) under the same immutable ID. Follow the [registry contract](docs/specifications/PROJECT_REGISTRY.md). The builder checks exact internal routes and reviewed external URLs in [site.mjs](src/content/site.mjs). Review rights, claims and destinations with the owner before publication. Use synthetic data only in isolated tests.
 
 ## Contributions and licensing
 
