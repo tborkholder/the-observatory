@@ -10,7 +10,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 
 ## Project state
 
-**Task 0.2 — interactive star chart accepted and merged. Task 0.3 plan under review.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The public résumé and launch are pending. The site has not been deployed.
+**Task 0.3A — review preview tooling under review.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The public résumé and launch are pending. The site has not been deployed.
 
 - Intended production domain: https://theborkholder.com (deployment pending).
 - Professional profile: https://www.linkedin.com/in/travis-borkholder
@@ -31,6 +31,8 @@ The site is deliberately usable without its animated experience. A recruiter can
 - [Decision records](docs/decisions/0001-static-progressive-enhancement.md)
 
 ## Local preview and checks
+
+For an exact PR worktree, a verified Actions download or the owner-only private staging procedure, follow the [review preview guide](docs/operations/REVIEW_PREVIEW.md). Successful PR and main checks publish public-safe artifacts for 14 days. Use the tested checkout SHA and manifest digest from the run summary. A PR merge SHA can differ from the branch head. No automatic deployment occurs.
 
 Use Node.js 22.12.0+ and npm (on Windows use `npm.cmd` and `npx.cmd` if needed). The build and preview use only Node. Playwright and axe are locked development tools for browser and accessibility regression checks.
 
