@@ -1,5 +1,5 @@
 # Observatory development roadmap — v0.1
-**Status** The 0.1A static shell and 0.2 plan are merged. The chart implementation awaits owner review. No production launch claim.
+**Status:** The 0.1A static shell and 0.2 star chart are accepted and merged; 0.3 plan proposed. No production launch claim.
 
 | Milestone | Deliverable | Observable acceptance gate |
 |---|---|---|
@@ -24,9 +24,13 @@ The initial VPS has been configured and privately smoke-tested; see the [operati
 
 **Disposition:** Owner merged [PR #3](https://github.com/tborkholder/the-observatory/pull/3), confirmed checks and requested 0.2 planning. See the [acceptance addendum](../task_reports/TASK_0.1A_REPORT.md). Unexecuted manual checks remain release gates.
 
-## Implementation under review — 0.2
+## Completed implementation — 0.2
 
-The [planning PR](https://github.com/tborkholder/the-observatory/pull/4) defined the [design](../specifications/STAR_CHART_DESIGN.md), [architecture](../architecture/STAR_CHART_ARCHITECTURE.md), [ADR 0005](../decisions/0005-canvas-dom-star-chart.md) and [Task 0.2](../tasks/TASK_0.2_INTERACTIVE_STAR_CHART.md). The implementation adds optional registry-driven chart navigation while preserving the static routes. Owner review of the implementation, evidence and actual visuals is required before 0.3. No deployment or additional project publication is authorized.
+The [planning PR](https://github.com/tborkholder/the-observatory/pull/4) defined the [design](../specifications/STAR_CHART_DESIGN.md), [architecture](../architecture/STAR_CHART_ARCHITECTURE.md), [ADR 0005](../decisions/0005-canvas-dom-star-chart.md) and [Task 0.2](../tasks/TASK_0.2_INTERACTIVE_STAR_CHART.md). The implementation adds optional registry-driven chart navigation while preserving the static routes. The owner merged [PR #6](https://github.com/tborkholder/the-observatory/pull/6) after refinement and confirmed checks. See the [0.2 report](../task_reports/TASK_0.2_REPORT.md). This is development milestone acceptance, not deployment or additional content approval.
+
+## Next implementation — 0.3
+
+[Task 0.3](../tasks/TASK_0.3_CONTENT_AND_EVIDENCE.md) proposes three slices: [0.3A review preview](../tasks/TASK_0.3A_REVIEW_PREVIEW.md), [0.3B initial worlds and evidence](../tasks/TASK_0.3B_INITIAL_WORLDS.md), [0.3C professional pages and public résumé](../tasks/TASK_0.3C_PROFESSIONAL_PAGES.md). Build and ship no additional content until exact copy/rights are explicitly approved. [Content specification](../specifications/CONTENT_AND_EVIDENCE.md) and [review preview architecture](../architecture/REVIEW_PREVIEW.md) define the proposed contracts. Use local preview immediately; prepare private staging before release without production DNS changes or auto-deployment.
 
 ## Later project sequence
 1. AI Development Orchestrator — independent application, use its workflow to manage subsequent projects where it actually improves engineering.
