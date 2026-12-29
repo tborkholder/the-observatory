@@ -1,0 +1,11 @@
+{
+	admin off
+	auto_https off
+}
+
+import common.caddy
+
+http://:{$OBS_PORT:8081} {
+	bind 127.0.0.1
+	import portfolio "{$OBS_ROOT:/srv/observatory/staging/current/dist}" private 127.0.0.1
+}

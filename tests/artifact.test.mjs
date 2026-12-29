@@ -133,12 +133,12 @@ test('dry run: verify before switching, reject damaged release and roll back fai
   smoke(previous);
 });
 
-test('a replacement resume fails even with a matching manifest and digest', t => {
+for (const extension of ['.pdf', '.png']) test('matching forged digest cannot replace ' + extension, t => {
   const { folder, dist } = fixture(t);
   pack(dist, folder, files, info);
   const manifest = join(folder, 'manifest.json');
   const record = JSON.parse(readFileSync(manifest));
-  const entry = record.files.find(f => f.path.endsWith('.pdf'));
+  const entry = record.files.find(f => f.path.endsWith(extension));
   const path = join(folder, 'dist', entry.path);
   const bytes = readFileSync(path);
   bytes[100] ^= 1;
@@ -146,5 +146,5 @@ test('a replacement resume fails even with a matching manifest and digest', t =>
   entry.sha256 = sha256(bytes);
   const modified = JSON.stringify(record, null, 2) + '\n';
   writeFileSync(manifest, modified);
-  assert.throws(() => verify(folder, commit, sha256(modified)), /Resume bytes/);
+  assert.throws(() => verify(folder, commit, sha256(modified)), /Resume bytes|share image/);
 });

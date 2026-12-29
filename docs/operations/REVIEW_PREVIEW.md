@@ -2,6 +2,8 @@
 
 Use a local view first. No public site has been released. [ADR 0006](../decisions/0006-review-artifacts-and-private-staging.md) separates review, optional owner staging and production. A local server listens only on loopback. Noindex affects crawlers and provides no access control.
 
+Both modes snapshot the exact file set at startup. Use a single decimal port from 0 through 65535. Port 0 selects a free port and prints its URL. On a busy port, stop only your own process with Ctrl+C or choose another port explicitly. Rebuild for development or verify a new artifact for review, restart and refresh. Both modes send `noindex, nofollow` and `no-store` on every response, including errors. Normal HTML has no indexing block by itself. Never publish the preview root.
+
 ## 1. Review a PR branch on Windows
 
 Use PowerShell, Git, Node 22.12+ and npm. Inspect the proposed code and workflow first. Do not execute an untrusted PR, install its packages or accept its artifacts. In the repository, enter the trusted PR number and the full head SHA you reviewed on GitHub. This creates a separate detached worktree without switching branches or changing existing files.
@@ -89,6 +91,7 @@ printf '%s\n' "$hash" | grep -Exq '[0-9a-f]{64}'
 base=/srv/observatory/staging
 release="$base/releases/$tested"
 sudo install -d -o root -g root -m 0755 "$base/releases"
+# First lock out the transfer account and check incoming per RELEASE.md.
 sudo mkdir -m 0700 "$release"
 sudo cp -RP -- "$incoming/." "$release/"
 ```
@@ -133,6 +136,7 @@ sudo chmod 0400 "$release/manifest.json"
 sudo find "$release/dist" -type f -exec chmod 0444 {} +
 sudo find "$release/dist" -type d -exec chmod 0555 {} +
 sudo chmod 0555 "$release"
+# Repeat the pinned verifier above after freezing, then require service readability.
 sudo -u caddy test -r "$release/dist/index.html"
 cd "$base"
 if test -L current; then previous=$(readlink current); else previous=''; test ! -e current; fi
@@ -146,26 +150,7 @@ Both pointer names live in the same directory on the same filesystem. Check `rea
 
 For an approved first setup, review the following **example only** alongside the existing configuration. Back up the working file, validate the entire candidate with `sudo caddy validate --config /path/to/reviewed/Caddyfile --adapter caddyfile` and inspect the adapted listeners before an authorized reload. No replacement of the existing site. Use a free dedicated port. A later pointer switch alone needs no config change.
 
-```caddyfile
-http://127.0.0.1:8081 {
-    bind 127.0.0.1
-    root * /srv/observatory/staging/current/dist
-    header {
-        X-Robots-Tag "noindex, nofollow"
-        Cache-Control "no-store"
-        X-Content-Type-Options "nosniff"
-    }
-    header /*.mjs Content-Type "text/javascript; charset=utf-8"
-    header /*.json Content-Type "application/json; charset=utf-8"
-    error /404.html 404
-    file_server
-    handle_errors 404 {
-        header Content-Type "text/html; charset=utf-8"
-        rewrite * /404.html
-        file_server
-    }
-}
-```
+Use the [loopback example](caddy/preview.Caddyfile) with its [shared rules](caddy/common.caddy). The standalone global options isolate a rehearsal. Never apply them globally to a shared service. See the [operator checklist](RELEASE.md).
 
 Use [bind](https://caddyserver.com/docs/caddyfile/directives/bind), [file_server](https://caddyserver.com/docs/caddyfile/directives/file_server) without browse and [handle_errors](https://caddyserver.com/docs/caddyfile/directives/handle_errors). Check error responses for HTML MIME and noindex as well. After any approved reload confirm service health and loopback-only listeners with `ss -lntup`. From the workstation use [SSH local forwarding](https://man.openbsd.org/ssh.1) with an unused local port.
 
@@ -173,7 +158,7 @@ Use [bind](https://caddyserver.com/docs/caddyfile/directives/bind), [file_server
 ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8081:127.0.0.1:8081 OWNER_STAGE
 ```
 
-Through the tunnel, smoke-test `http://127.0.0.1:8081/`. Compare each response body SHA-256 with the verified manifest, mapping each `index.html` to its directory route. Require 200 for home, Projects, each detail, About, AI Engineering, résumé, contact, Behind the Build, CSS, SVG, sitemap, JS modules and scene JSON. Require 404 with the generated error body for `/404.html`, unknown paths, `/manifest.json`, source paths and missing assets. Check MIME, cache, nosniff and noindex headers. Confirm no directory listing, no public listener, no placeholder regression, correct chart selection, Back, and direct links without JS. Record tested commit, hashes and outcome privately.
+Through the tunnel, smoke-test `http://127.0.0.1:8081/`. Compare each response body SHA-256 with the verified manifest, mapping each `index.html` to its directory route. Require 200 for home, Projects, each detail, About, AI Engineering, résumé, contact, Behind the Build, CSS, SVG, sitemap, JS modules, scene JSON, robots.txt, approved share PNG and résumé PDF. Require 404 with the generated error body for `/404.html`, unknown paths, `/manifest.json`, source paths and missing assets. Check MIME, cache, nosniff and noindex headers. Confirm no directory listing, no public listener, no placeholder regression, correct chart selection, Back, and direct links without JS. Record tested commit, hashes and outcome privately.
 
 On any failure, stop promotion and use the saved trusted previous target. Verify its manifest again, then atomically restore it from the staging base.
 

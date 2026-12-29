@@ -1,0 +1,69 @@
+(security) {
+	header {
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+}
+
+(private) {
+	header Cache-Control no-store
+	header X-Robots-Tag "noindex, nofollow"
+}
+
+(public) {
+	@revalidate not path /resume/travis-borkholder-resume.pdf
+	header @revalidate Cache-Control no-cache
+	@pdf path /resume/travis-borkholder-resume.pdf
+	header @pdf {
+		Cache-Control no-store
+		X-Robots-Tag "noindex, nofollow"
+	}
+}
+
+(portfolio) {
+	root * {args[0]}
+	import security
+	import {args[1]}
+	encode zstd gzip
+
+	@wrong not host {args[2]}
+	@index {
+		path_regexp idx ^(/([a-z0-9-]+/)*)index[.]html$
+		file
+	}
+	@queriedIndex {
+		path_regexp idx ^(/([a-z0-9-]+/)*)index[.]html$
+		file
+		expression `{http.request.uri.query} != ""`
+	}
+	@other not method GET HEAD
+	@module path *.mjs
+	@scene path /observatory/scene.json
+	@resume path /resume/travis-borkholder-resume.pdf
+	@invalid expression `{http.request.orig_uri}.split("?")[0].matches("(%|//|[.][.]|/[.]|[.][a-z]+/)")`
+	route {
+		error @wrong 404
+		error @other 405
+		error @invalid 404
+		error /404.html 404
+		redir @queriedIndex {re.idx.1}?{query} 308
+		redir @index {re.idx.1} 308
+		header @module Content-Type text/javascript
+		header /sitemap.xml Content-Type application/xml
+		header @scene Content-Type application/json
+		header @resume Content-Type application/pdf
+		file_server
+	}
+
+	handle_errors {
+		root * {args[0]}
+		import security
+		import private
+		header Content-Type "text/html; charset=utf-8"
+		rewrite * /404.html
+		file_server
+	}
+}

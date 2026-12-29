@@ -1,3 +1,4 @@
+import { share } from '../content/share.mjs';
 import { resumeAsset, pendingText } from '../content/resume.mjs';
 import { projectPath } from '../contracts/validate-registry.mjs';
 import { origin, aiEngineeringAdditionalAction, pages } from '../content/site.mjs';
@@ -21,10 +22,25 @@ function document(path, title, description, body) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="/planet.svg">
 <title>${escape(title)} · Travis Borkholder</title>
 <meta name="description" content="${escape(description)}">
-${path === '/404.html' ? '' : `<link rel="canonical" href="${origin}${path}">`}
+${path === '/404.html' ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="${origin}${path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Observatory">
+<meta property="og:url" content="${origin}${path}">
+<meta property="og:title" content="${escape(title)} · Travis Borkholder">
+<meta property="og:description" content="${escape(description)}">
+<meta property="og:image" content="${origin}/${share.path}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="${share.width}">
+<meta property="og:image:height" content="${share.height}">
+<meta property="og:image:alt" content="${escape(share.alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escape(title)} · Travis Borkholder">
+<meta name="twitter:description" content="${escape(description)}">
+<meta name="twitter:image" content="${origin}/${share.path}">
+<meta name="twitter:image:alt" content="${escape(share.alt)}">`}
 <link rel="stylesheet" href="/site.css">
 ${path === '/' ? '<script type="module" src="/observatory/entry.mjs"></script>' : ''}
 </head>

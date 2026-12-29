@@ -16,7 +16,7 @@ function sandbox(t) {
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   copySite(cwd);
   const output = join(cwd, 'dist');
-  const read = name => readFileSync(join(output, name), name.endsWith('.pdf') ? null : 'utf8');
+  const read = name => readFileSync(join(output, name), /\.(pdf|png)$/.test(name) ? null : 'utf8');
   function build(data, studies, failure) {
     if (data) omitStoryLinks(cwd);
     for (const [key, value] of Object.entries({ registry: data, studies })) {
@@ -69,7 +69,8 @@ test('public build is deterministic with unique metadata and working internal li
   assert.match(files['404.html'], /Page not found/);
   for (const [name, html] of Object.entries(files)) {
     if (!name.endsWith('.html')) continue;
-    assert.match(html, /noindex/);
+    if (name === '404.html') assert.match(html, /noindex,nofollow/);
+    else assert.doesNotMatch(html, /noindex/);
     const entry = '<script type="module" src="/observatory/entry.mjs"></script>';
     if (name === 'index.html') assert.ok(html.includes(entry));
     assert.doesNotMatch(name === 'index.html' ? html.replace(entry, '') : html, /<script|Fictitious registry/i);
@@ -146,7 +147,7 @@ test('plain text escaped in attributes, headings, links, evidence and studies', 
   build(data, { [p.id]: { ...study, design: attack } });
   const html = read('projects/example-world/index.html');
   assert.doesNotMatch(html, /<script>/);
-  assert.equal(html.split('&quot;&gt;&lt;script&gt;&amp;&#39;').length - 1, 7);
+  assert.equal(html.split('&quot;&gt;&lt;script&gt;&amp;&#39;').length - 1, 11);
 });
 
 test('invalid input fails before replacing a successful build', t => {
@@ -174,7 +175,7 @@ test('invalid professional links and PDF sources cannot replace valid output', t
   const before = snapshot();
   const file = join(cwd, reviewedResume.sourcePath);
   const good = readFileSync(file);
-  assert.equal(Object.keys(before).length, 22);
+  assert.equal(Object.keys(before).length, 24);
   assert.deepEqual(before[reviewedResume.outputPath], good);
   const pageFile = join(cwd, 'src/content/professional.json');
   const original = readFileSync(pageFile);
@@ -222,7 +223,7 @@ test('pending approval excludes the asset from build and verification', t => {
   assert.deepEqual(snapshot(), before);
   rmSync(join(cwd, reviewedResume.sourcePath));
   build();
-  assert.equal(Object.keys(snapshot()).length, 21);
+  assert.equal(Object.keys(snapshot()).length, 23);
   assert.doesNotMatch(read('resume/index.html'), /download=|\.pdf/);
   assert.ok(read('resume/index.html').includes(pendingText));
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
@@ -230,7 +231,25 @@ test('pending approval excludes the asset from build and verification', t => {
     import { pack, verify, paths } from './scripts/artifact.mjs';
     const commit = 'b'.repeat(40);
     const hash = pack('dist', 'review', files, { commit });
-    if (paths.some(p => p.endsWith('.pdf')) || verify('review', commit, hash).size !== 21) process.exit(1);
+    if (paths.some(p => p.endsWith('.pdf')) || verify('review', commit, hash).size !== 23) process.exit(1);
   `], { cwd, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
+});
+
+test('share card approval is checked before replacing output', t => {
+  const { cwd, build, snapshot } = sandbox(t);
+  build();
+  const before = snapshot();
+  const file = join(cwd, 'public/observatory.png');
+  for (const offset of [0, 16, 20, 2000]) {
+    const changed = Buffer.from(before['observatory.png']);
+    changed[offset] ^= 1;
+    writeFileSync(file, changed);
+    build(undefined, undefined, /share image/);
+  }
+  writeFileSync(file, Buffer.alloc(256001));
+  build(undefined, undefined, /share image/);
+  rmSync(file);
+  build(undefined, undefined, /ENOENT/);
+  assert.deepEqual(snapshot(), before);
 });
