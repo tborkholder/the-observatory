@@ -1,6 +1,6 @@
 # Observatory review preview architecture
 
-**Status:** proposed · **Date:** 2026-12-29
+**Status** Local review and CI packaging implemented for owner review. Private staging is optional and unverified. See the [review preview guide](../operations/REVIEW_PREVIEW.md) for exact commands.
 
 The user must be able to see a candidate while development progresses. The public site still has **no production release**. This is a staged review workflow, not a production deployment system. Use the already provisioned VPS only with the owner's separate approval; no additional hosting subscription required.
 

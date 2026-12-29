@@ -3,7 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { modules, sceneFile } from './assets.mjs';
 
 const root = new URL('../dist/', import.meta.url);
-const types = { html: 'text/html', css: 'text/css', svg: 'image/svg+xml', xml: 'application/xml' };
+const types = { html: 'text/html', css: 'text/css', svg: 'image/svg+xml', xml: 'application/xml',
+  mjs: 'text/javascript', json: 'application/json' };
 const files = new Map();
 function collect(dir, prefix) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -18,14 +19,23 @@ function collect(dir, prefix) {
     }
   }
 }
-collect(root, '/');
+const review = process.argv[2] === '--review';
+if (review) {
+  const { verify, revision } = await import('./artifact.mjs');
+  const commit = revision();
+  const snapshot = verify(process.argv[3], commit, process.argv[4]);
+  for (const [name, data] of snapshot) {
+    files.set('/' + name.replace(/index\.html$/, ''), [data, types[name.split('.').pop()]]);
+  }
+  console.log('Verified checkout:', commit);
+} else collect(root, '/');
 if (!files.has('/') || !files.has('/404.html')) throw Error('Run npm run build first');
 
 createServer((req, res) => {
   const path = req.url.split('?')[0];
   const [file, type] = files.get(path) ?? files.get('/404.html');
   try {
-    const body = readFileSync(file);
+    const body = review ? file : readFileSync(file);
     res.writeHead(files.has(path) && path !== '/404.html' ? 200 : 404, {
       'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex'
@@ -34,6 +44,6 @@ createServer((req, res) => {
   } catch {
     res.writeHead(503).end('Rebuild and restart preview.');
   }
-}).listen(Number(process.argv[2] ?? 4173), '127.0.0.1', function () {
+}).listen(Number(review ? process.argv[5] ?? 4174 : process.argv[2] ?? 4173), '127.0.0.1', function () {
   console.log('Preview at http://127.0.0.1:' + this.address().port + '/');
 });
