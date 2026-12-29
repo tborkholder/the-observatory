@@ -1,6 +1,6 @@
 # ADR 0005 — Registry-driven Canvas visuals and semantic DOM chart
 
-**Status:** Proposed for owner review with Task 0.2 planning  
+**Status:** Accepted for Task 0.2 implementation through owner merge of planning PR #4 and implementation PR #6; production launch remains pending  
 **Date:** 2026-12-28
 
 ## Context

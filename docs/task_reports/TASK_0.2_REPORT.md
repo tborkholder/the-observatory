@@ -1,6 +1,6 @@
 # Task 0.2 — Interactive Observatory star chart
 
-**Owner acceptance pending.** [Planning PR #4](https://github.com/tborkholder/the-observatory/pull/4) merged on main at `79a68ab`. Implementation `6e6d3b3`, initial verification `3f4acd9` and reviewed reset fix `4bfd3de` on `feat/task-0.2-star-chart`. This report follows the tested changes. Planning acceptance authorizes development only.
+**Owner acceptance:** on 2026-12-29 the owner confirmed successful checks and merged [PR #6](https://github.com/tborkholder/the-observatory/pull/6) at `ada1d66020671eec6532cec06790cc76d9b40ce1`, then authorized 0.3 planning. Independent reviewer verified the exact corrected head, 23 Node tests, 19 deterministic artifacts, matching gzip sizes and [39 hosted browser scenarios](https://github.com/tborkholder/the-observatory/actions/runs/52438533901); all nine development gates satisfied. Physical-device, assistive technology, field performance and production release verification remain open. The historical implementation report follows. [Planning PR #4](https://github.com/tborkholder/the-observatory/pull/4) merged on main at `79a68ab`. Implementation `6e6d3b3`, initial verification `3f4acd9` and reviewed reset fix `4bfd3de` on `feat/task-0.2-star-chart`. This report follows the tested changes. Planning acceptance authorizes development only.
 
 ## Objective and decisions
 
