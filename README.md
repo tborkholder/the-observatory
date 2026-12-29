@@ -10,7 +10,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 
 ## Project state
 
-**Task 0.1A — static shell merged and accepted for the next development milestone.** The registry generates a project index and individual HTML case studies. The landing illustration is original static SVG. The interactive chart, public résumé and launch remain pending. The site has not been deployed.
+**Task 0.2 — interactive star chart under review.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The public résumé and launch are pending. The site has not been deployed.
 
 - Intended production domain: https://theborkholder.com (deployment pending).
 - Professional profile: https://www.linkedin.com/in/travis-borkholder
@@ -20,7 +20,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 - [Milestones and release gates](docs/milestones/ROADMAP.md)
 - [VPS provisioning and operations runbook](docs/operations/VPS_RUNBOOK.md)
 - [Completed Task 0.1A](docs/task_reports/TASK_0.1A_REPORT.md)
-- [Next task: 0.2 interactive star chart](docs/tasks/TASK_0.2_INTERACTIVE_STAR_CHART.md) (proposed)
+- [Task 0.2 interactive star chart](docs/tasks/TASK_0.2_INTERACTIVE_STAR_CHART.md)
 - [Star chart architecture](docs/architecture/STAR_CHART_ARCHITECTURE.md) and [visual/interaction design](docs/specifications/STAR_CHART_DESIGN.md)
 - [AI collaboration](AI_COLLABORATION.md)
 - [Development rules for humans and agents](AGENTS.md)
@@ -39,7 +39,9 @@ npm run test:browser
 npm run preview
 ```
 
-On Linux use `npx playwright install --with-deps chromium firefox webkit` for system libraries. Browser tests start their own server. Stop any preview first. Preview binds only to [127.0.0.1:4173](http://127.0.0.1:4173/). Rebuild and restart after edits. Each successful build replaces the disposable `dist/` folder. Keep previews local. Canonicals and the sitemap describe intended paths only. All pages request no indexing pending release review.
+On Linux use `npx playwright install --with-deps chromium firefox webkit` for system libraries. Browser tests use loopback port 14173 and temporary fixture servers on OS-assigned ports. Preview binds only to [127.0.0.1:4173](http://127.0.0.1:4173/). Use `npm run preview -- 4174` for a different port. Rebuild and restart after edits. Each successful build replaces the disposable `dist/` folder. Keep previews local. Canonicals and the sitemap describe intended paths only. All pages request no indexing pending release review.
+
+On the homepage, select a world by click, tap, Enter or Space. **View case study** follows the canonical route. Try [the selected Observatory](http://127.0.0.1:4173/?world=the-observatory) or browse Projects without JavaScript. The current catalog contains one world, so paging and reset controls appear only in multi-world builds. Browser tests exercise them with isolated synthetic records.
 
 Add a public-safe record to [registry.json](src/content/registry.json) and a plain-text entry in [studies.json](src/content/studies.json) under the same immutable ID. Follow the [registry contract](docs/specifications/PROJECT_REGISTRY.md). The builder checks exact internal routes and reviewed external URLs in [site.mjs](src/content/site.mjs). Review rights, claims and destinations with the owner before publication. Use synthetic data only in isolated tests.
 

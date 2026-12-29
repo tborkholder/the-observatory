@@ -1,0 +1,117 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { projectScene, validateScene, initial, restore, transition } from '../src/observatory/model.mjs';
+import { layout, backing } from '../src/observatory/layout.mjs';
+import { eligible, scheduler } from '../src/observatory/motion.mjs';
+import { synthetic } from './worlds.mjs';
+
+const scene = count => projectScene(synthetic(count).registry);
+
+test('projection is exact, safe and deterministic across registry order', () => {
+  const { registry } = synthetic(12);
+  const output = projectScene(registry);
+  registry.projects.reverse();
+  assert.equal(JSON.stringify(projectScene(registry)), JSON.stringify(output));
+  assert.deepEqual(Object.keys(output.worlds[0]).sort(),
+    'category featured id path role slug status summary title visual'.split(' '));
+  for (const w of output.worlds) assert.equal(w.path, '/projects/' + w.slug + '/');
+  assert.deepEqual(output.worlds.slice(0, 4).map(w => w.id), ['fixture-00','fixture-05','fixture-10','fixture-01']);
+  assert.equal(initial(output.worlds), 'fixture-01');
+  assert.equal(initial(scene(1).worlds), 'fixture-00');
+  assert.equal(initial(scene(0).worlds), undefined);
+});
+
+test('reject the entire scene on any malformed record or projection', () => {
+  const data = scene(6);
+  for (const value of [null, [], { ...data, schemaVersion: 2 }, { ...data, extra: 1 }, { ...data, worlds: {} }]) {
+    assert.throws(() => validateScene(value));
+  }
+  const [a, b] = data.worlds;
+  for (const patch of [{ id: b.id }, { slug: b.slug, path: b.path }, { path: '//example.org' },
+    { path: '/projects/other/' }, { slug: '../x' }, { slug: 'con', path: '/projects/con/' },
+    { title: ' ' }, { summary: [] }, { role: false },
+    { category: 'other' }, { status: 'live' }, { id: 'UPPER' }, { featured: 1 }, { links: [] },
+    ...[{ seed: -1 }, { palette: ['red'] }, { scale: 3 }, { orbitGroup: 6 }, { extra: 1 }]
+      .map(change => ({ visual: { ...a.visual, ...change } }))]) {
+    assert.throws(() => validateScene({ ...data, worlds: [{ ...a, ...patch }, b] }));
+  }
+});
+
+test('URL restoration and intentional transitions preserve unrelated state', () => {
+  const { worlds } = scene(6);
+  const first = initial(worlds);
+  for (const search of ['', '?world', '?world=%zz', '?world=unknown', '?world=synthetic-0&world=synthetic-1']) {
+    assert.equal(restore(worlds, new URL('https://example.org/' + search)), first);
+  }
+  const url = new URL('https://example.org/?tag=one&world=synthetic-0&tag=two#main');
+  assert.equal(restore(worlds, url), worlds[0].id);
+  assert.equal(transition(worlds, worlds[0].id, url, { id: worlds[0].id }), null);
+  const last = transition(worlds, worlds[0].id, url, { step: -1 });
+  assert.equal(last.id, worlds.at(-1).id);
+  assert.equal(transition(worlds, last.id, last.url, { step: 1 }).id, worlds[0].id);
+  const reset = transition(worlds, last.id, last.url, { reset: true });
+  assert.equal(reset.id, first);
+  assert.equal(reset.url.search + reset.url.hash, '?tag=one&tag=two#main');
+  assert.equal(transition(worlds, first, reset.url, { reset: true }), null);
+  assert.ok(transition(worlds, first, new URL('https://example.org/?world=bogus'), { reset: true }));
+});
+
+test('bounded deterministic paging across widths, measured labels, scales and groups', () => {
+  assert.equal(layout([], new Map(), 300, 390), null);
+  for (const count of [1, 6, 12]) {
+    const { worlds } = scene(count);
+    const sizes = new Map(worlds.map(w => [w.id, w.title.length > 20 ?
+      { width: 168, height: 172 } : { width: 103, height: 110 }]));
+    assert.equal(layout(worlds, sizes, 70, 90), null);
+    for (const width of [288, 351, 439, 440, 639, 640, 690, 1024]) {
+      const result = layout(worlds, sizes, width, 390);
+      assert.ok(result, 'width ' + width);
+      assert.deepEqual(layout(worlds, sizes, width, 390), result);
+      assert.ok(result.capacity <= (width < 440 ? 2 : width < 640 ? 4 : 6));
+      assert.deepEqual(result.pages.flat().map(p => p.world), worlds);
+      for (const page of result.pages) {
+        const others = [result.star];
+        for (const item of page) {
+          assert.ok(item.left >= 8 && item.top >= 8 && item.left + item.width <= width - 8 &&
+            item.top + item.height <= result.height - 8 && item.width >= 44 && item.height >= 44);
+          for (const other of others) assert.ok(item.left + item.width + 8 <= other.left ||
+            other.left + other.width + 8 <= item.left || item.top + item.height + 8 <= other.top ||
+            other.top + other.height + 8 <= item.top);
+          others.push(item);
+        }
+      }
+    }
+  }
+  assert.deepEqual(backing(300, 400, 4), [600, 800]);
+  const [w, h] = backing(2000, 1900, 3);
+  assert.ok(w * h <= 2_000_000);
+});
+
+test('one bounded loop cancels on every inactive state and respects persistent pause', () => {
+  const pending = new Map(), draws = [];
+  let id = 0;
+  const sync = scheduler(t => draws.push(t), fn => { pending.set(++id, fn); return id; }, key => pending.delete(key));
+  const active = { ready: true, visible: true, active: true, onscreen: true, paused: false, reduced: false };
+  sync({ ...active, reduced: true });
+  assert.equal(pending.size, 0);
+  for (const key of Object.keys(active)) {
+    sync(active);
+    sync(active);
+    assert.equal(pending.size, 1);
+    const change = { [key]: !active[key] };
+    assert.equal(eligible({ ...active, ...change }), false);
+    sync(change);
+    assert.equal(pending.size, 0);
+  }
+  sync(active);
+  for (const t of [0, 15, 32, 34, 50, 68]) {
+    const callback = pending.get(id);
+    pending.delete(id);
+    callback(t);
+  }
+  assert.deepEqual(draws, [0, 34, 68]);
+  sync({ paused: true });
+  sync({ visible: false, active: false });
+  sync({ visible: true, active: true });
+  assert.equal(pending.size, 0);
+});
