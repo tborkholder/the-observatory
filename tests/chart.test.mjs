@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { projectScene, validateScene, initial, restore, transition } from '../src/observatory/model.mjs';
 import { layout, backing } from '../src/observatory/layout.mjs';
+import { pulse } from '../src/observatory/render.mjs';
 import { eligible, scheduler } from '../src/observatory/motion.mjs';
 import { synthetic } from './worlds.mjs';
 
@@ -114,4 +115,36 @@ test('one bounded loop cancels on every inactive state and respects persistent p
   sync({ visible: false, active: false });
   sync({ visible: true, active: true });
   assert.equal(pending.size, 0);
+});
+
+test('ambient waves are bounded, smooth, seeded and periodic across clock wrap', () => {
+  for (const period of [4000, 5000, 6000, 8000, 20000]) {
+    for (const phase of [0, .17, .41, .73]) {
+      for (let time = 0; time < period; time += 37) {
+        const value = pulse(time, period, phase);
+        assert.ok(value >= 0 && value <= 1);
+        assert.ok(Math.abs(value - pulse(time + 34, period, phase)) < .03);
+        assert.ok(Math.abs(value - pulse(time + 120000, period, phase)) < 1e-12);
+      }
+    }
+    assert.equal(pulse(period / 4, period), 1);
+    assert.equal(pulse(0, period, .75), 0);
+  }
+});
+
+test('clock advances only during eligible frames and resumes at the frozen phase', () => {
+  let tick;
+  const samples = [];
+  const sync = scheduler(t => samples.push(t), fn => { tick = fn; return 1; }, () => { tick = null; });
+  sync({ ready: true, visible: true, active: true, onscreen: true });
+  tick(1234);
+  tick(1284);
+  sync({ visible: false });
+  assert.equal(tick, null);
+  sync({ visible: true });
+  tick(50000);
+  tick(50020);
+  tick(50040);
+  tick(170010);
+  assert.deepEqual(samples, [0, 50, 50, 90, 60]);
 });

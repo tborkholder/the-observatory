@@ -1,6 +1,9 @@
 import { backing } from './layout.mjs';
 
 const tau = Math.PI * 2;
+// Periods in milliseconds divide the scheduler's 120 s wrap.
+export const pulse = (time, period, phase = 0) => .5 + .5 * Math.sin(tau * (time / period + phase));
+
 function random(seed) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -57,11 +60,34 @@ function texture(canvas, { seed, palette }) {
   return canvas;
 }
 
+// A wider strip lets the wisps drift without translating the lit sphere.
+function clouds(canvas, seed) {
+  canvas.width = 224;
+  canvas.height = 160;
+  const ctx = canvas.getContext('2d');
+  const rand = random(seed);
+  for (let i = 0; i < 32; i++) {
+    const y = rand() * 180 - 10;
+    ctx.beginPath();
+    ctx.moveTo(0, y + 32);
+    ctx.bezierCurveTo(75, y - 26 * rand(), 150, y + 34 * rand(), 224, y - 55);
+    ctx.lineWidth = 1 + rand() * 6;
+    ctx.strokeStyle = i % 3 ? '#fff9df33' : '#07162a38';
+    ctx.stroke();
+  }
+  return canvas;
+}
+
 export function renderer(canvas) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw Error('Canvas unavailable');
   const textures = new Map();
-  let sky, geometry, visible;
+  const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  halo.addColorStop(0, '#90f2ddcf');
+  halo.addColorStop(.5, '#90f2dd66');
+  halo.addColorStop(1, '#90f2dd00');
+  let sky, geometry, visible, corona;
+  const stars = [];
 
   function prepare(layout, page, dpr) {
     const { width, height, star } = layout;
@@ -80,6 +106,20 @@ export function renderer(canvas) {
     for (let i = 0; i < width * height / 750; i++) {
       disc(bg, rand() * width, rand() * height, .25 + rand() ** 5 * 1.1, 'rgba(194,227,255,' + (.12 + rand() * .7) + ')');
     }
+    stars.length = 0;
+    const scatter = random(471);
+    for (let i = 0; i < width * height / 8000; i++) {
+      const x = scatter() * width, y = scatter() * height;
+      if (Math.hypot(x - star.x, y - star.y) < 115 || page.some(p =>
+        x >= p.left && x <= p.left + p.width && y >= p.top && y <= p.top + p.height)) continue;
+      stars.push({ x, y, phase: scatter(), period: [4000, 5000, 6000, 8000][i % 4] });
+    }
+    corona = ctx.createRadialGradient(star.x, star.y, 26, star.x, star.y, 113);
+    corona.addColorStop(0, '#ffca5100');
+    corona.addColorStop(.13, '#ffb63acc');
+    corona.addColorStop(.45, '#ff862863');
+    corona.addColorStop(.78, '#ff782014');
+    corona.addColorStop(1, '#ff732000');
     const tracks = new Set();
     function orbit(rx, ry, tilt, color) {
       bg.beginPath();
@@ -92,7 +132,10 @@ export function renderer(canvas) {
     orbit(width * .26, height * .19, -.18, '#b0d7ff66');
     bg.setLineDash([]);
     for (const p of page) {
-      if (!textures.has(p.world.id)) textures.set(p.world.id, texture(canvas.cloneNode(), p.world.visual));
+      if (!textures.has(p.world.id)) textures.set(p.world.id, {
+        sphere: texture(canvas.cloneNode(), p.world.visual),
+        bands: clouds(canvas.cloneNode(), p.world.visual.seed)
+      });
       if (!tracks.has(p.world.visual.orbitGroup)) orbit(p.rx, p.ry, 0, '#88c3f450');
       tracks.add(p.world.visual.orbitGroup);
     }
@@ -118,17 +161,40 @@ export function renderer(canvas) {
     const { width, height, star } = layout;
     ctx.clearRect(0, 0, width, height);
     ctx.drawImage(sky, 0, 0, width, height);
-    glow(ctx, star.x, star.y, 80 + 12 * Math.sin(time / 1250), ['#ffec8b55', '#ffd76b22', '#ffa73b00']);
+    for (const s of stars) {
+      ctx.globalAlpha = .16 + .74 * pulse(time, s.period, s.phase);
+      disc(ctx, s.x, s.y, 3.5, '#89d8ff32');
+      disc(ctx, s.x, s.y, 1.25, '#d4f5ff');
+    }
+    ctx.globalAlpha = .12 + .74 * pulse(time, 6000);
+    disc(ctx, star.x, star.y, 113, corona);
+    ctx.globalAlpha = 1;
     for (const { x, y, radius: r, world } of page) {
       if (world.id === selected) {
-        glow(ctx, x, y, r + 26, ['#90f2dd88', '#90f2dd33', '#90f2dd00']);
+        const strength = pulse(time, 5000);
+        const size = r + 22 + 14 * strength;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size, size);
+        ctx.globalAlpha = .46 + .5 * strength;
+        disc(ctx, 0, 0, 1, halo);
+        ctx.restore();
         ctx.beginPath();
         ctx.arc(x, y, r + 6, 0, tau);
         ctx.lineWidth = 2;
         ctx.strokeStyle = '#90f2dd';
         ctx.stroke();
       }
-      ctx.drawImage(textures.get(world.id), x - r, y - r, r * 2, r * 2);
+      const { sphere, bands } = textures.get(world.id);
+      ctx.drawImage(sphere, x - r, y - r, r * 2, r * 2);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r - 1, 0, tau);
+      ctx.clip();
+      ctx.globalAlpha = .58;
+      const offset = 64 * pulse(time, 20000, (world.visual.seed % 100) / 100);
+      ctx.drawImage(bands, offset, 0, 160, 160, x - r, y - r, r * 2, r * 2);
+      ctx.restore();
     }
   };
 }

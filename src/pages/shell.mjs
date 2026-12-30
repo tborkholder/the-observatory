@@ -46,7 +46,7 @@ ${path === '/' ? '<script type="module" src="/observatory/entry.mjs"></script>' 
 </head>
 <body>
 <a tabindex="0" class="skip" href="#main">Skip to content</a>
-<header><a tabindex="0" class="brand" href="/"><span aria-hidden="true">✦</span> The Observatory</a>
+<header><a tabindex="0" class="brand" href="/"><span aria-hidden="true">✦</span> <span>The Observatory</span></a>
 <nav aria-label="Main">${navigation}</nav></header>
 <main id="main" tabindex="-1">${body}</main>
 <footer><span>© Travis Borkholder</span><a tabindex="0" href="/behind-the-build/"${path === '/behind-the-build/' ? ' aria-current="page"' : ''}>Behind the Build</a></footer>

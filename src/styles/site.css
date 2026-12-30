@@ -25,7 +25,7 @@ body {
     var(--night);
 }
 main { flex: 1; padding-block: clamp(2rem, 6vw, 5rem) }
-header, footer, nav, .links, .brand {
+header, footer, nav, .links {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -50,8 +50,13 @@ a {
 }
 nav a { min-width: 44px; justify-content: center }
 nav a, .brand, .worlds a { color: var(--ink); text-decoration: none }
-.brand { font-size: 1.1rem; font-weight: 650; gap: .55rem; letter-spacing: -.03em }
-.brand span { color: var(--mint); font-size: 1.9rem }
+.brand { flex-wrap: nowrap; min-width: 0; font-size: 1.1rem; font-weight: 650; gap: .55rem; letter-spacing: -.03em }
+.brand span[aria-hidden] { flex: none; color: var(--mint); font-size: 1.9rem }
+@media (min-width: 16rem) {
+  .brand span:last-child { white-space: nowrap }
+}
+.brand:hover { color: var(--mint); text-decoration: none }
+.brand:hover span:last-child { text-decoration: underline }
 a:hover, [aria-current] { color: var(--mint); text-decoration: underline }
 :focus-visible { outline: 3px solid #ffdb83; outline-offset: 3px }
 .skip { position: absolute; top: -20rem; padding: .6rem; background: var(--night) }
