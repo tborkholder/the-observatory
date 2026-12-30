@@ -182,14 +182,80 @@ button[aria-disabled="true"] { color: #a2b1cc; border-color: var(--line); cursor
 .selection p, .selection h2 { margin: .55rem 0 0 }
 .actions { flex-direction: column; max-width: 100% }
 .announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-@media (min-width: 60rem) {
-  .hero { grid-template-columns: 45% 55%; margin-bottom: 2rem }
-  .hero h1 { font-size: min(5.65vw, 4.25rem) }
+/* Homepage and shared navigation */
+header { display: grid; grid-template-columns: auto 1fr auto; gap: 0 2vw; min-height: 90px; padding: .5rem 0 }
+header nav { justify-content: end }
+.machine, .paper, .hero .primary { display: inline-flex; gap: .55rem; align-items: center; justify-content: center; text-decoration: none }
+.machine, .paper { border: 1px solid #56718f; padding: .48rem 1rem; border-radius: 3rem; color: var(--ink); font-weight: 600 }
+.machine { color: var(--mint) }
+.machine svg, .paper svg { flex: none }
+body { width: min(89%, 1200px); --ink: #f1f6ff; --body: #bdcbe1 }
+main:has(.hero) { padding-block: clamp(1.6rem,4vw,3.4rem) }
+.hero { grid-template-columns: 46% 54%; margin-bottom: clamp(2rem,4vw,3.4rem) }
+.hero h1 { font-size: clamp(2.5rem,5.7vw,82px); line-height: 1.01; margin: .25em 0 .3em }
+.hero p { margin: 0; max-width: 43ch; font-size: clamp(17px,1.38vw,19px) }
+.hero .label { font-size: clamp(11px,1vw,14px); letter-spacing: .1em }
+.hero .links { gap: .7rem; font-size: .94rem }
+.hero .links a { min-height: 52px; padding-inline: 1.25rem }
+.work-head, .work-row, .invitations { border-top: 1px solid var(--line) }
+.work-head { display: flex; justify-content: space-between; align-items: center; padding-block: 1.4rem }
+.work-head a, .work-copy a { font-weight: 600; font-size: .89rem; text-decoration: none }
+.work-head a:hover, .work-copy a:hover, .work-title a:hover { text-decoration: underline }
+.work-head h2 { font: 500 clamp(1.7rem,3.1vw,2.6rem)/1.15 Georgia, serif }
+.work-row { max-width: none; display: grid; grid-template-columns: 42% 1fr; gap: 0 5%; padding-block: clamp(2rem,4vw,3.5rem); font-size: .96rem }
+.work-title { align-self: end }
+.work-title a { color: var(--ink); text-decoration: none }
+.work-title h3 { margin-top: .24em; font-size: clamp(1.45rem,2.5vw,2rem) }
+.work-row p { margin: .7rem 0 }
+.work-row .role { margin: .3rem 0 0; color: var(--ink) }
+.art {
+  grid-area: 1 / 1 / 3 / 2; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 65% 30%,#17405b,#0c192f 80%);
+  border: 1px solid #30506c; border-radius: 1rem; padding: 6%; min-height: 230px;
+  color: #90f2dd; container-type: inline-size; align-self: stretch;
 }
-@media (max-width: 59.999rem) {
-  .hero { grid-template-columns: 100%; margin-bottom: 1.5rem }
-  .sky { margin-top: 1rem }
-  .sky img { max-width: 24rem }
+.art img { width: 95%; height: auto }
+.editor { width: 96%; display: grid; grid-template-columns: 12% repeat(3,1fr); gap: 2.6cqw; border-radius: 2cqw; border: 1px solid #5a839a; padding: 3cqw; background: #091527; font: 600 3.4cqw/1.5 system-ui; box-shadow: 0 1rem 2rem #02091366 }
+.editor div { grid-column: 1 / -1; border-bottom: 1px solid #33536e; padding-bottom: 2cqw; color: #edf7ff }
+.editor span { float: right; color: #90f2dd; font-weight: 400 }
+.editor aside { grid-row: span 2; text-align: center; font-size: 5cqw; line-height: 1.95; border-right: 1px solid #33536e }
+.editor svg { grid-column: span 3; width: 100%; background: #10233d; padding: 2cqw; border: 1px solid }
+.editor i { height: 10cqw; border-radius: 1cqw; background: repeating-linear-gradient(90deg,#90f2dd88 0 9%, transparent 9% 15%); clip-path: polygon(0 40%,30% 40%,30% 60%,45% 60%,45% 20%,60% 20%,60% 45%,75% 45%,75% 0,100% 0,100% 100%,0 100%) }
+.editor i:nth-last-child(2) { filter: hue-rotate(85deg); transform: scaleX(-1) }
+.components-art { background: radial-gradient(ellipse,#402d64,#14152d); color: #d4c0ff }
+.diagram { text-align: center; width: 100%; font: 600 4cqw/1.3 ui-monospace,monospace }
+.diagram b, .diagram span { display: inline-block; padding: 3cqw; background: #100f25; border: 1px solid; border-radius: 2cqw }
+.diagram svg { width: 88%; display: block; margin: auto }
+.diagram div { display: flex; gap: .25rem; justify-content: space-between }
+.invitations { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,23rem),1fr)); gap: 2rem; padding-top: 2rem }
+.invitations :is(button,a) { color: var(--mint); font: 600 1.4rem/1.3 system-ui; padding: 0; border: none; text-decoration: none; text-align: left }
+.invitations :is(button,a):hover { text-decoration: underline }
+.invitations p { margin-top: .5rem; max-width: 55ch }
+@media (max-width: 52rem) {
+  header { grid-template-columns: 1fr auto; justify-items: start }
+  header nav { grid-area: 2 / 1 / 3 / 3; width: 100%; justify-content: space-between; gap: .2rem }
+  header .brand { justify-content: start }
+}
+@media (max-width: 50rem) {
+  .hero, .work-row { grid-template-columns: 100%; gap: 1rem }
+  .hero h1 { font-size: min(11.6vw,4rem) }
+  .hero .links { margin-top: 1rem }
+  .art { grid-area: auto; max-height: 360px }
+  .art img, .editor, .diagram { max-width: 380px }
+  .work-copy p:first-child { margin-top: 0 }
+  .sky img { max-width: 20rem }
+}
+@media (max-width: 28rem) {
+  body { width: 91% }
+  .brand { font-size: clamp(14px,4.35vw,18px); gap: .25rem }
+  .brand span[aria-hidden] { font-size: 1.35rem }
+  header nav, header .machine { font-size: clamp(12px,3.6vw,15px) }
+  header .machine { gap: .22rem; padding-inline: .44rem }
+  .hero .links { gap: .45rem; font-size: .82rem }
+  .hero .links a { padding-inline: .72rem; min-height: 46px; gap: .35rem }
+  .hero .label { letter-spacing: .05em }
+  .work-head h2 { font-size: 1.5rem }
+  .work-head a { font-size: .79rem }
 }
 
 /* Case studies and the registry-backed AI collection */

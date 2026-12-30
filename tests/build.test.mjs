@@ -75,7 +75,7 @@ test('public build is deterministic with unique metadata and working internal li
     if (name === 'index.html') assert.ok(html.includes(entry));
     assert.doesNotMatch(name === 'index.html' ? html.replace(entry, '') : html, /<script|Fictitious registry/i);
     for (const [, url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
-      if (url === '#main') assert.match(html, /id="main"/);
+      if (url === '#main' || url === '#work') assert.ok(html.includes('id="' + url.slice(1) + '"'));
       else if (!url.startsWith('https://')) assert.ok(files[url.slice(1) + (url.endsWith('/') ? 'index.html' : '')], url);
     }
   }

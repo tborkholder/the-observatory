@@ -85,6 +85,7 @@ for (const [path, html] of documents) {
   for (const [, href] of html.matchAll(/(?:href|src)="([^"]*)"/g)) {
     if ((path === '/resume/' && pdf && href === resumeAsset.href) ||
         (path === '/' && href === '/observatory/entry.mjs') ||
+        (path === '/' && href === '#work' && html.includes('id="work"')) ||
         href === '#main' || href === origin + path || routes.includes(href) ||
         href === '/site.css' || href === '/planet.svg' || reviewedAttributes.has(href)) continue;
     throw Error(`Broken link on ${path}: ${href}`);

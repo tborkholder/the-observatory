@@ -113,6 +113,8 @@ test('empty isolated catalog keeps the static homepage and usable project index'
     await expect(page.locator('.sky img')).toBeVisible();
     await expect(page.locator('.chart')).toHaveCount(0);
     await page.locator('.hero .primary').tap();
+    await expect(page.locator('#work')).toContainText('No featured worlds');
+    await page.locator('.work-head a').tap();
     await expect(page.locator('main')).toContainText('No project case studies');
   });
 });
@@ -337,8 +339,9 @@ test('blocked, empty, malformed and failed enhancement retains usable static lin
     await expect(page.locator('.sky img')).toBeVisible();
     await expect(page.locator('.chart')).toHaveCount(0);
     if (mode === 'module') await scan(page);
-    await expect(page.locator('.worlds a').first()).toHaveAttribute('href', home.path);
+    await expect(page.locator('.work-title a').last()).toHaveAttribute('href', home.path);
     await page.locator('.hero .primary').click();
+    await page.locator('.work-head a').click();
     await expect(page).toHaveURL('/projects/');
   }
 });
