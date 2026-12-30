@@ -53,3 +53,7 @@ Mobile: keep brand/navigation, identity and both primary actions first; chart ne
 - Use existing CSS tokens and native controls; no new font download, external art, commercial game materials or fake project names in the public catalog. No animation that rearranges targets during interaction. More cinematic travel, camera manipulation and 3D are deferred.
 
 The owner approves this direction before implementation, and actual screenshots before the milestone is accepted. The suggested layout proportions, paging thresholds, warm-gold star/mint selection and query-state convention are design proposals, not previously approved requirements.
+
+## 0.4A owner-approved refinement direction (pre-launch)
+
+See [Task 0.4A](../tasks/TASK_0.4A_FINAL_VISUAL_REFINEMENTS.md). Keep fixed planet/button/label geometry, visible keyboard focus and semantic fast travel, but make ambient eligible motion perceptible: restrained breathing creator corona, sparse seeded star twinkles, subtle cached atmospheric/surface movement confined to planet discs, and a gentle selected-world halo. Static reduced-motion or paused scenes must retain the same identity and clear selection. No orbital/positional animation, cinematic navigation, new project worlds or external assets. The shared brand mark and name form one aligned native home link, with hover underline limited to the name if used. Actual visual review remains required.

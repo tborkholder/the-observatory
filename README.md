@@ -10,7 +10,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 
 ## Project state
 
-**Milestone 0.3 — accepted; Task 0.4 release hardening under review.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The [résumé page](http://127.0.0.1:4173/resume/) offers an approved PDF by native download. The site has not been deployed.
+**Task 0.4 release hardening — merged and independently reviewed; Task 0.4A final visual refinements planned before launch.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The [résumé page](http://127.0.0.1:4173/resume/) offers an approved PDF by native download. The site has not been deployed.
 
 - Intended production domain: https://theborkholder.com (deployment pending).
 - Professional profile: https://www.linkedin.com/in/travis-borkholder
@@ -26,6 +26,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 - [Accepted Task 0.3B initial worlds and evidence](docs/task_reports/TASK_0.3B_REPORT.md)
 - [Accepted Task 0.3C professional pages and résumé](docs/task_reports/TASK_0.3C_REPORT.md)
 - [Task 0.4 release-hardening specification](docs/tasks/TASK_0.4_RELEASE_HARDENING.md)
+- [Task 0.4A final visual refinements](docs/tasks/TASK_0.4A_FINAL_VISUAL_REFINEMENTS.md)
 - [Release hardening design](docs/architecture/RELEASE_HARDENING.md)
 - [Isolated rehearsal and operator checklist](docs/operations/RELEASE.md)
 - [Review preview architecture](docs/architecture/REVIEW_PREVIEW.md)
