@@ -84,3 +84,7 @@ The static hero illustration and ordinary project links render without JS. The e
 ## 6. Verification seam
 
 Pure tests cover projection and scene validation, malicious input, order/default/selection and URL transitions, page reachability and deterministic layout with varied bounds and measured long labels, 0/1/6/12 records, repeated seeds, scale limits and all orbit groups. Browser tests exercise the live DOM and Canvas, verify actual bounding rectangles and alignment, focus, touch, history, motion eligibility and failure restoration. Inject synthetic worlds only into isolated test builds; never ship them. See the task for the complete evidence matrix.
+
+## 0.4A clarification
+
+The existing ambient-only policy permits more perceptible renderer-local solar, starfield, procedural surface and selection effects per [Task 0.4A](../tasks/TASK_0.4A_FINAL_VISUAL_REFINEMENTS.md). Keep the same seeded appearance, static geometry, single <=30 fps eligibility scheduler, bounded cached textures/layers, no per-frame DOM layout or full texture regeneration, no relaxed CSP. Validate visible frame differences as well as suspended draws, fixed control bounds and stable state across animation. This does not alter registry/schema, runtime boundaries or the release architecture.

@@ -1,5 +1,5 @@
 # Observatory development roadmap — v0.1
-**Status:** Milestones through 0.3 are accepted and merged. Task 0.4 release hardening under review. No production launch claim.
+**Status:** Milestones through 0.3 are accepted and merged. Task 0.4 release hardening merged and passed independent review. Final visual refinements 0.4A planned before launch; production gates remain open. No production launch claim.
 
 | Milestone | Deliverable | Observable acceptance gate |
 |---|---|---|
@@ -34,7 +34,11 @@ The [planning PR](https://github.com/tborkholder/the-observatory/pull/4) defined
 
 ## Release hardening — 0.4
 
-[Task 0.4](../tasks/TASK_0.4_RELEASE_HARDENING.md) and the [release hardening design](../architecture/RELEASE_HARDENING.md) define the candidate, preview/production policy, discoverability, accessibility and performance checks, and isolated release/rollback rehearsal. [PR #12](https://github.com/tborkholder/the-observatory/pull/12) merged the plan. See the [release checklist](../operations/RELEASE.md). Completion of isolated work cannot establish live host readiness. Keep actual staging optional and owner-gated; no public DNS, TLS, firewall, Caddy or other live changes in the implementation task. Explicit host preflight and launch approval are required before Task 1.0.
+[Task 0.4](../tasks/TASK_0.4_RELEASE_HARDENING.md) and the [release hardening design](../architecture/RELEASE_HARDENING.md) define the candidate, preview/production policy, discoverability, accessibility and performance checks, and isolated release/rollback rehearsal. [PR #12](https://github.com/tborkholder/the-observatory/pull/12) merged the plan. [PR #13](https://github.com/tborkholder/the-observatory/pull/13) merged the implementation; [main CI run 52639649663](https://github.com/tborkholder/the-observatory/actions/runs/52639649663) succeeded and independent review verified the exact 24-file main artifact. See the [0.4 report and review addendum](../task_reports/TASK_0.4_REPORT.md) and [release checklist](../operations/RELEASE.md). Completion of isolated work cannot establish live host readiness. Keep actual staging optional and owner-gated; no public DNS, TLS, firewall, Caddy or other live changes in the implementation task. Explicit host preflight and launch approval are required before Task 1.0.
+
+## Final visual refinements — 0.4A
+
+The owner requested [Task 0.4A](../tasks/TASK_0.4A_FINAL_VISUAL_REFINEMENTS.md): correct shared brand-link alignment/hover, strengthen ambient chart motion without moving targets, re-verify accessibility/performance and the immutable release candidate. Only after the owner reviews and accepts the refinement should separate 1.0 host preflight/launch authorization proceed. New worlds remain later work.
 
 ## Later project sequence
 1. AI Development Orchestrator — independent application, use its workflow to manage subsequent projects where it actually improves engineering.
@@ -44,3 +48,5 @@ The [planning PR](https://github.com/tborkholder/the-observatory/pull/4) defined
 5. Intelligent Media Production showcase — authorized scene and pipeline demonstrations.
 
 Each system gets its own constitution/design decisions, implementation and appropriate license. Portfolio references do not certify the project is released.
+
+Additional future world candidates, subject to separate editorial and asset approval: a public-safe description of Hoot & Co. (independent commercial game, no private source or unreleased assets) and applied design/fabrication or AI-assisted remodeling case studies. Emphasize the owner's actual problem-solving, design, implementation, validation and human/AI roles. Preserve privacy and provenance of photographs, household details and project evidence. These are possibilities, not public project records or 1.0 requirements.
