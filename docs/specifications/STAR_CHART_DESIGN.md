@@ -2,6 +2,8 @@
 
 **Status:** proposed for owner visual and interaction review · **Date:** 2026-12-28
 
+See [0.4B](../architecture/TIME_MACHINE.md) for the revised composition, on-demand summary and optional era controls. These supersede the original persistent selection panel described below.
+
 ## Experience
 
 The Observatory is a map of a developer's work, not a game menu or a résumé with decorative animation. The original visual concept establishes a creator star, orbiting project worlds, direct selection and a selected-world panel. The reviewed 0.1A shell establishes the midnight-blue backdrop, mint accents, serif hero headline, restrained cards and simple navigation. Combine these without importing private prototype code or assets.

@@ -5,6 +5,8 @@
 
 This specification specializes the [architecture](ARCHITECTURE.md), [constitution](../CONSTITUTION.md) and [registry contract](../specifications/PROJECT_REGISTRY.md). See [visual and interaction design](../specifications/STAR_CHART_DESIGN.md), [ADR 0005](../decisions/0005-canvas-dom-star-chart.md) and [implementation task](../tasks/TASK_0.2_INTERACTIVE_STAR_CHART.md). No change to canonical routes, hosting or constitutional rules.
 
+The [0.4B homepage design](TIME_MACHINE.md) supersedes the persistent panel, initial composition and presentation behavior below. The original interaction contract remains here for historical context.
+
 ## 1. Boundaries
 
 ```mermaid
@@ -17,7 +19,7 @@ flowchart TD
   L --> C[Canvas 2D visuals]
   L --> D[Native DOM world buttons]
   D --> M
-  M --> P[Selected world panel]
+  M --> P[On-demand project dialog]
   M <--> U[Home URL and browser history]
   P --> H
   T[Motion and lifecycle policy] --> C

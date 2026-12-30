@@ -1,5 +1,5 @@
 # Observatory development roadmap — v0.1
-**Status:** Milestones through 0.3 are accepted and merged. Task 0.4 release hardening merged and passed independent review. Final visual refinements 0.4A planned before launch; production gates remain open. No production launch claim.
+**Status:** Milestones through 0.3 are accepted and merged. Task 0.4 release hardening merged and passed independent review. 0.4A merged. The 0.4B review and production gates remain open. No production launch claim.
 
 | Milestone | Deliverable | Observable acceptance gate |
 |---|---|---|

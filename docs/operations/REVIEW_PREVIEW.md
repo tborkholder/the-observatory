@@ -180,3 +180,7 @@ Only on owner request, prepare a distinct reviewed change plan covering a dedica
 In both local previews, open `/resume/` with JavaScript disabled. Activate the download and check `Travis_Borkholder_Resume.pdf` with `Get-FileHash -Algorithm SHA256`. Request `/resume/travis-borkholder-resume.pdf` directly and require HTTP 200, `application/pdf` without charset, 46,934 bytes and SHA-256 `ed4268bea1cce4c53a4899d6498daf25ec2257599c565e27d31b39c4a7ce8eae`. Check noindex, nosniff and no-store in preview. The public source path and unknown PDFs must return 404. With deferred approval check pending text, no download and a 404 for the reserved asset.
 
 Repeat MIME, download and byte checks at any separately authorized stage and release, with the indexing and cache policy approved for that environment. Verify the portfolio link inside the PDF after domain cutover. This procedure grants no hosting or cutover authorization.
+
+## 0.4B package check
+
+The [Time Machine presentation](../architecture/TIME_MACHINE.md) adds one same-origin module, `observatory/time.mjs`, to the exact list. With the approved résumé, verify 25 files under dist plus the separate manifest. The deferred-PDF fixture verifies 24 files. Check both `/` and `/?era=1990s` on the printed loopback URL. The sitemap, canonical links and case studies remain era-independent.
