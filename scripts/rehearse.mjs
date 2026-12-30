@@ -2,20 +2,21 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { chmodSync, cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync,
-  readlinkSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, linkSync, readFileSync,
+  readlinkSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { laboratory, source } from './installation.mjs';
+import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { pack, paths, root, verify } from './artifact.mjs';
+import { pack, root } from './artifact.mjs';
 import { smoke } from './smoke.mjs';
 
 assert.equal(process.platform, 'linux');
 const [folder, commit, digest] = process.argv.slice(2);
-const original = verify(folder, commit, digest);
-const lab = mkdtempSync(join(tmpdir(), 'observatory-lab-'));
-const current = join(lab, 'current');
+assert.equal(process.argv.length, 5);
+process.umask(0o077);
+const original = source(folder, commit, digest);
+const { lab, current, install, begin, validate } = laboratory();
 const config = join(lab, 'preview.Caddyfile');
 const env = { PATH: process.env.PATH, HOME: lab, TMPDIR: lab, XDG_CONFIG_HOME: lab, XDG_DATA_HOME: lab,
   OBS_ROOT: join(current, 'dist') };
@@ -23,44 +24,6 @@ const caddy = (...args) => execFileSync('caddy', args, { env, encoding: 'utf8' }
 const version = caddy('version').trim();
 assert.match(version, /^v2\.11\.9 /);
 console.log(version, lab);
-
-function install(input, id, hash, label) {
-  const target = join(lab, label);
-  const data = verify(input, id, hash);
-  mkdirSync(target);
-  cpSync(input, target, { recursive: true, force: false, errorOnExist: true });
-  verify(target, id, hash);
-  const dirs = new Set();
-  for (const path of paths) {
-    const file = join(target, 'dist', path);
-    chmodSync(file, 0o444);
-    for (let d = dirname(file); d !== target; d = dirname(d)) dirs.add(d);
-  }
-  for (const dir of dirs) chmodSync(dir, 0o555);
-  chmodSync(join(target, 'manifest.json'), 0o400);
-  chmodSync(target, 0o511);
-  verify(target, id, hash);
-  return { target, data, id, hash };
-}
-
-function select(release) {
-  if (!release) return unlinkSync(current);
-  verify(release.target, release.id, release.hash);
-  const next = join(lab, 'next');
-  symlinkSync(release.target, next);
-  renameSync(next, current);
-  assert.equal(readlinkSync(current), release.target);
-}
-
-async function promote(release, previous, check) {
-  select(release);
-  try {
-    await check(release);
-  } catch (error) {
-    select(previous);
-    throw error;
-  }
-}
 
 async function serve(publicPolicy, run) {
   const probe = createServer();
@@ -89,10 +52,13 @@ async function serve(publicPolicy, run) {
     }
     const check = async release => {
       assert.equal(readlinkSync(current), release.target);
-      verify(release.target, release.id, release.hash);
-      await smoke(origin, release.data, publicPolicy);
+      await smoke(origin, validate(release), publicPolicy);
     };
-    await run(check, origin);
+    const promote = (next, prior, probe = check) => begin(next, prior)(probe, async () => {
+      const response = await fetch(origin, { redirect: 'manual' });
+      assert.equal(response.status, 404);
+    });
+    await run(check, origin, promote);
   } finally {
     child.kill();
     await closed;
@@ -119,11 +85,10 @@ const priorHash = pack(synthetic, prior, fixture, { commit: priorId });
 const a = install(prior, priorId, priorHash, 'A');
 const backup = join(lab, 'backup');
 cpSync(prior, backup, { recursive: true });
-await serve(false, async (check, origin) => {
-  await assert.rejects(promote(b, null, async () => { throw Error('failed smoke'); }), /failed smoke/);
-  assert.equal(existsSync(current), false);
-  assert.notEqual((await fetch(origin)).status, 200);
-  await promote(a, null, check);
+await serve(false, async (check, origin, promote) => {
+  await assert.rejects(promote(b, null, () => smoke(origin, a.data)), error =>
+    error.message.includes('withdrawal verified') && error.cause.message.includes('/robots.txt'));
+  await promote(a, null);
   const css = join(incoming, 'dist/site.css');
   for (const change of [
     () => writeFileSync(css, 'changed'), () => unlinkSync(css),
@@ -140,12 +105,18 @@ await serve(false, async (check, origin) => {
   }
   assert.throws(() => install(incoming, commit, priorHash, 'C'), /digest/);
   await check(a);
-  await assert.rejects(promote(b, a, () => smoke(origin, a.data)), /robots.txt/);
+  await assert.rejects(promote(b, a, release => release === b ? smoke(origin, a.data) : check(release)),
+    error => error.message.includes('rollback verified') && error.cause.message.includes('/robots.txt'));
   await check(a);
   await promote(b, a, check);
   console.log('Withdrawal, A, rejected inputs, induced smoke failure, rollback A and B passed');
 });
-await serve(false, async check => {
+await serve(false, async (check, origin, promote) => {
+  await check(b);
+  const broken = join(lab, 'broken-backup');
+  cpSync(backup, broken, { recursive: true });
+  writeFileSync(join(broken, 'dist/site.css'), 'changed');
+  assert.throws(() => install(broken, priorId, priorHash, 'damaged'), /hash/);
   await check(b);
   const restored = install(backup, priorId, priorHash, 'restored');
   await promote(restored, b, check);
