@@ -38,7 +38,22 @@ const commands = new Map([
 ]);
 export const command = text => commands.get(text.trim().toLowerCase()) ?? null;
 
-export function timeline(inspect) {
+// Browsers may throttle rapid same-document history writes. Keep the current
+// interaction local until a write succeeds or real history takes precedence.
+let pending;
+export const currentURL = () => new URL(pending ?? location.href);
+
+export function navigate(url) {
+  try {
+    history.pushState(null, '', url);
+    pending = undefined;
+  } catch (error) {
+    if (error.name !== 'SecurityError') throw error;
+    pending = url.href;
+  }
+}
+
+export function timeline(inspect, closePanels) {
   const find = selector => document.querySelector(selector);
   const machine = find('.machine'), invite = find('.invite'), bar = find('.timeline');
   const story = find('.story'), terminal = find('.terminal'), field = find('#command');
@@ -52,7 +67,9 @@ export function timeline(inspect) {
   }
 
   function render(focus = false) {
-    const key = eraFrom(new URL(location.href));
+    // Restore native focus before hiding the old era's controls.
+    closePanels();
+    const key = eraFrom(currentURL());
     const era = eras.get(key);
     const active = document.activeElement;
     const restore = bar.contains(active) || terminal.contains(active) || invite.contains(active) || active === machine;
@@ -69,7 +86,6 @@ export function timeline(inspect) {
     find('.review').hidden = key !== 'Today';
     find('.story h2').textContent = era?.title ?? '';
     find('.memory').textContent = era?.note ?? '';
-    find('.tech').textContent = (era ?? eras.get('Today')).tech;
     for (const [id, button] of choices) button.setAttribute('aria-pressed', String(key === id));
     window.dispatchEvent(new Event('erachange'));
     if (focus || restore) {
@@ -80,11 +96,11 @@ export function timeline(inspect) {
   }
 
   function change(key) {
-    const url = new URL(location.href);
+    const url = currentURL();
     if (key === eraFrom(url)) return;
     if (key) url.searchParams.set('era', key);
     else url.searchParams.delete('era');
-    history.pushState(null, '', url);
+    navigate(url);
     render(true);
   }
 
@@ -109,6 +125,10 @@ export function timeline(inspect) {
   machine.addEventListener('click', () => change('1990s'));
   invite.querySelector('button').addEventListener('click', () => change('1990s'));
   find('.exit').addEventListener('click', () => change(null));
-  window.addEventListener('popstate', () => render());
+  window.addEventListener('pagehide', closePanels);
+  window.addEventListener('popstate', () => {
+    pending = undefined;
+    render();
+  });
   render();
 }

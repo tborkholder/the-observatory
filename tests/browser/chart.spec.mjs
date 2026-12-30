@@ -678,3 +678,91 @@ test('long fixture titles, paging and focus survive switches at phone width', as
     }
   });
 });
+
+test('history dismisses the inspector before replacing its command trigger and snapshot', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.machine').click();
+  const input = page.locator('#command');
+  const dialog = page.locator('.inspector');
+  await input.fill('dev');
+  await input.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('pixelated');
+  await page.goBack();
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.machine')).toBeFocused();
+  await expect(page.locator('.machine')).toBeInViewport();
+  await page.locator('.dev').click();
+  await expect(dialog).toContainText('animation clock');
+  await expect(dialog).toContainText(await page.locator('canvas').evaluate(c => c.width + ' × ' + c.height));
+  await page.goForward();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.dev')).toBeFocused();
+  await expect(input).toBeVisible();
+  await choose(page, '2000s').click();
+  await page.locator(selected).click();
+  await expect(page.locator('.selection')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.selection')).toBeHidden();
+  await expect(page.locator(selected)).toBeFocused();
+  await input.fill('dev');
+  await input.press('Enter');
+  await page.goForward();
+  await expect(dialog).toBeHidden();
+  await expect(choose(page, '2000s')).toBeFocused();
+});
+
+test('a throttled history write does not tear down a working canvas', async ({ page }) => {
+  await page.goto('/');
+  await checkSelection(page, home);
+  await page.evaluate(() => {
+    history.pushState = () => { throw new DOMException('Too many calls', 'SecurityError'); };
+  });
+  await page.locator('.machine').click();
+  await expect(page.locator('.terminal')).toBeVisible();
+  await page.locator('.world').nth(1).click();
+  await checkSelection(page, real[1]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator(selected)).toBeFocused();
+  await page.evaluate(() => { delete history.pushState; });
+  await choose(page, 'Today').click();
+  await expect(page).toHaveURL('/?era=Today&world=' + real[1].slug);
+  await page.goBack();
+  await checkSelection(page, home);
+  await expect(page.locator('.machine')).toBeVisible();
+});
+
+test('era history, dialogs, lifecycle and resize retain one live chart', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await instrument(page);
+  await page.goto('/?era=1990s');
+  await checkSelection(page, home);
+  await page.evaluate(() => { window.original = document.querySelector('canvas'); });
+  for (const [i, width] of [320,1440,390,829,768,1024].entries()) {
+    if (i === 1 || i === 4) await page.locator('.motion').click();
+    await choose(page, years[(i + 1) % 5]).click();
+    await page.locator('.dev').click();
+    await page.setViewportSize({ width, height: 844 });
+    await page.goBack();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await page.goForward();
+    await page.locator(selected).click();
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => {
+      dispatchEvent(new Event('pagehide'));
+      dispatchEvent(new Event('pageshow'));
+    });
+    await geometry(page);
+    expect(await page.locator('canvas').evaluate(c => c === window.original)).toBe(true);
+    await page.locator(selected).scrollIntoViewIfNeeded();
+    if (i >= 1 && i < 4) {
+      await expect(page.locator('.motion')).toHaveText('Resume motion');
+      await stationaryPixels(page);
+    } else {
+      const before = await page.evaluate(() => window.framesDrawn);
+      await expect.poll(() => page.evaluate(() => window.framesDrawn)).toBeGreaterThan(before + 2);
+    }
+  }
+});

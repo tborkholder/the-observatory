@@ -1,5 +1,5 @@
 import { validateScene, present, initial, restore, transition } from './model.mjs';
-import { timeline } from './time.mjs';
+import { currentURL, eras, navigate, timeline } from './time.mjs';
 import { layout, marker } from './layout.mjs';
 import { scheduler } from './motion.mjs';
 import { renderer } from './render.mjs';
@@ -17,6 +17,8 @@ const dialogs = typeof inspector.showModal === 'function';
 let snapshot = () => ({ Chart: 'Static illustration' });
 
 function inspect(trigger) {
+  const era = document.body.dataset.era ?? 'Today';
+  inspector.querySelector('.tech').textContent = eras.get(era).tech;
   const list = inspector.querySelector('dl');
   list.replaceChildren();
   const values = { Viewport: innerWidth + ' × ' + innerHeight,
@@ -41,7 +43,9 @@ const staticDev = document.querySelector('.static-dev');
 if (dialogs) {
   inspector.querySelector('.dismiss').addEventListener('click', () => inspector.close());
   staticDev.addEventListener('click', () => inspect(staticDev));
-  timeline(inspect);
+  timeline(inspect, () => {
+    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  });
 }
 
 function enhance(worlds) {
@@ -62,7 +66,7 @@ function enhance(worlds) {
   let elapsed = 0, onscreen = false, active = true;
   const outcomes = new Map(Array.from(document.querySelectorAll('[data-world]'), row =>
     [row.dataset.world, row.querySelector('.outcome').textContent]));
-  let selected = restore(worlds, new URL(location.href));
+  let selected = restore(worlds, currentURL());
 
   function fallbackMode() {
     const focused = chart.contains(document.activeElement) || panel.contains(document.activeElement);
@@ -71,11 +75,14 @@ function enhance(worlds) {
     sizeObserver?.disconnect();
     visibilityObserver?.disconnect();
     snapshot = () => ({ Chart: 'Static illustration' });
+    const inspecting = inspector.open;
+    if (inspecting) inspector.close();
     if (panel.open) panel.close();
     chart.remove();
     panel.remove();
     staticDev.hidden = fallback.hidden = false;
-    if (focused) document.querySelector('.hero .primary').focus({ preventScroll: true });
+    if (inspecting) staticDev.focus();
+    else if (focused) document.querySelector('.hero .primary').focus({ preventScroll: true });
   }
   function safe(fn) {
     return (...args) => {
@@ -126,7 +133,7 @@ function enhance(worlds) {
     panel.querySelector('.role').textContent = 'Role · ' + world.role;
     panel.querySelector('a').href = world.path;
     chart.querySelector('.count').textContent = (index + 1) + ' / ' + worlds.length;
-    const canReset = selected !== initial(worlds) || new URL(location.href).searchParams.has('world');
+    const canReset = selected !== initial(worlds) || currentURL().searchParams.has('world');
     reset.hidden = worlds.length === 1 && !canReset;
     reset.setAttribute('aria-disabled', String(!canReset));
     if (announce) chart.querySelector('.announcement').textContent = 'Selected ' + world.title;
@@ -137,9 +144,9 @@ function enhance(worlds) {
   }
 
   function select(action) {
-    const change = transition(worlds, selected, new URL(location.href), action);
+    const change = transition(worlds, selected, currentURL(), action);
     if (!change) return;
-    history.pushState(null, '', change.url);
+    navigate(change.url);
     selected = change.id;
     update(true);
   }
@@ -182,15 +189,14 @@ function enhance(worlds) {
     listen(document, 'visibilitychange', () => schedule({ visible: !document.hidden }));
     listen(window, 'pagehide', () => { active = false; schedule({ active }); });
     listen(window, 'pageshow', () => {
-      selected = restore(worlds, new URL(location.href));
+      selected = restore(worlds, currentURL());
       active = true;
       schedule({ active, visible: !document.hidden });
       motion();
       resize();
     });
     listen(window, 'popstate', () => {
-      if (panel.open) panel.close();
-      selected = restore(worlds, new URL(location.href));
+      selected = restore(worlds, currentURL());
       update();
     });
     listen(window, 'resize', resize);
