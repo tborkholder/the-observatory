@@ -13,7 +13,7 @@ export async function smoke(origin, files, production = false) {
     assert.equal(response.status, status, label + 'status');
     const get = key => response.headers.get(key);
     assert.equal(get('allow'), status === 405 ? 'GET, HEAD' : null, label + 'Allow');
-    for (const [key, value] of Object.entries(security)) assert.equal(get(key), value, label + key + ' ' + key);
+    for (const [key, value] of Object.entries(security)) assert.equal(get(key), value, label + key);
     assert.equal(get('strict-transport-security'), null, label + 'HSTS');
     assert.equal(get('access-control-allow-origin'), null, label + 'CORS');
     const eligible = production && status < 400 && !path.endsWith('.pdf');
@@ -22,10 +22,10 @@ export async function smoke(origin, files, production = false) {
     return response;
   }
   const wrongHost = await new Promise((resolve, reject) => {
-    get(origin, { headers: { Host: 'other.invalid' } }, response => {
+    get(origin, { timeout: 10000, headers: { Host: 'other.invalid' } }, response => {
       response.resume();
       resolve(response.statusCode);
-    }).on('error', reject);
+    }).on('timeout', function () { this.destroy(Error('Wrong-host check timed out')); }).on('error', reject);
   });
   assert.equal(wrongHost, 404, 'GET / wrong Host');
   for (const [name, data] of files) {

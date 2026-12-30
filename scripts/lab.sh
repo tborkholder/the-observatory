@@ -15,4 +15,6 @@ tar xJf node.tar.xz --strip-components=2 node-v22.24.0-linux-x64/bin/node
 tar xf tools.tar
 export PATH="$lab:/usr/bin:/bin"
 cp -R -P -- "$4" candidate
+node --test tests/linux/installation.test.mjs
+echo 'Linux transaction tests passed'
 node scripts/rehearse.mjs "$lab/candidate" "$5" "$6"

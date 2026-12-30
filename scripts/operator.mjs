@@ -48,7 +48,7 @@ function linux(scratch, folder, r, tool) {
   const cache = join(process.env.LOCALAPPDATA, 'ObservatoryLab');
   for (const name of ['node.tar.xz', 'caddy.tar.gz']) local(join(cache, name));
   const tar = join(scratch, 'tools.tar');
-  git(root, 'archive', '--format=tar', '--output=' + tar, tool, 'scripts', 'src', 'docs/operations/caddy');
+  git(root, 'archive', '--format=tar', '--output=' + tar, tool, 'scripts', 'src', 'public', 'tests/linux', 'docs/operations/caddy');
   const mounted = path => {
     if (!/^[a-z]:\\/i.test(path)) throw Error('Expected local drive');
     return '/mnt/' + path[0].toLowerCase() + path.slice(2).replaceAll('\\', '/');
@@ -63,7 +63,8 @@ function linux(scratch, folder, r, tool) {
 const gates = ['operator log and digest review', 'human accessibility', 'provider and host security',
   'off-host restore', 'origin, DNS and TLS', 'owner approval and rollback window'];
 const evidence = { mode, started: new Date().toISOString(), gates, live: 'unavailable',
-  operator: 'unconfirmed', actions: {}, health: 'not run', recovery: 'not run' };
+  operator: 'unconfirmed', actions: Object.fromEntries(['tooling', 'inputs', 'checkout', 'github', 'archive', 'extraction',
+    'manifestAndBytes', 'lab'].map(key => [key, 'not run'])), health: 'not run', recovery: 'not run' };
 async function step(name, fn) {
   evidence.actions[name] = 'failed';
   const value = await fn();
@@ -88,7 +89,10 @@ async function run(scratch) {
   if (mode === 'plan' || network === 'offline') {
     console.log('GitHub provenance unconfirmed. Inputs are operator assertions.');
     evidence.actions.github = 'not run';
-  } else evidence.github = await step('github', () => checkGitHub(r));
+  } else {
+    evidence.github = await step('github', () => checkGitHub(r));
+    console.log('GitHub run, job, main and artifact association passed. Review checkout log and digests manually.');
+  }
   if (mode === 'plan') return;
 
   const copy = join(scratch, 'candidate.zip');
@@ -114,7 +118,8 @@ async function run(scratch) {
       checkPackage(folder, r);
       if (clean(root) !== evidence.tool) throw Error('Tooling changed');
       const lines = linux(scratch, folder, r, evidence.tool);
-      for (const message of ['Withdrawal, A, rejected inputs, induced smoke failure, rollback A and B passed',
+      for (const message of ['Linux transaction tests passed',
+        'Withdrawal, A, rejected inputs, induced smoke failure, rollback A and B passed',
         'Restart, backup restore and loopback production header policy passed']) {
         if (!lines.includes(message)) throw Error('Incomplete lab');
         console.log(message);
@@ -135,7 +140,7 @@ try {
   await run(scratch);
   evidence.result = 'passed';
 } catch (error) {
-  const failed = Object.keys(evidence.actions).at(-1) ?? 'scratch';
+  const failed = Object.keys(evidence.actions).find(key => evidence.actions[key] === 'failed') ?? 'scratch';
   evidence.result = 'failed';
   console.error('Stopped at', failed, error.status != null ? 'child exit ' + error.status :
     error.code ?? (error instanceof SyntaxError ? 'invalid data' : error.message));
