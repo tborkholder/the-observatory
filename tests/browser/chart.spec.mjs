@@ -36,7 +36,7 @@ async function instrument(page) {
     proto.drawImage = function (image, x, y, w, h) {
       if (this.canvas.isConnected) {
         if (image.width === 160 && image.height === 160) window.centers.push([x + w / 2, y + h / 2]);
-        else {
+        else if (image.width === this.canvas.width && image.height === this.canvas.height) {
           window.centers = [];
           window.framesDrawn++;
         }
@@ -268,7 +268,7 @@ test('motion stops offscreen, on pagehide, preference change and persistent paus
   async function still() {
     await page.waitForTimeout(200);
     const value = await frame();
-    await page.waitForTimeout(180);
+    await stationaryPixels(page);
     expect(await frame()).toBe(value);
   }
   async function moving() {
@@ -283,6 +283,14 @@ test('motion stops offscreen, on pagehide, preference change and persistent paus
   await still();
   await page.evaluate(() => window.scrollTo(0, 0));
   await moving();
+  for (const hidden of [true, false]) {
+    await page.evaluate(hidden => {
+      if (hidden) Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+      else delete document.hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+    await (hidden ? still() : moving());
+  }
   await page.evaluate(() => dispatchEvent(new Event('pagehide')));
   await still();
   await page.evaluate(() => dispatchEvent(new Event('pageshow')));
@@ -353,4 +361,92 @@ test('enforced policy permits the real chart without third-party or eager downlo
   expect(await page.evaluate(() => window.blocked)).toEqual([]);
   expect(unexpected).toEqual([]);
   await scan(page);
+});
+
+async function stationaryPixels(page) {
+  const canvas = page.locator('.sky canvas');
+  await canvas.evaluate(c => { window.still = c.toDataURL(); });
+  await page.waitForTimeout(260);
+  expect(await canvas.evaluate(c => window.still === c.toDataURL())).toBe(true);
+}
+
+test('without visibility observation the enhanced chart stays stationary', async ({ page }) => {
+  await page.addInitScript(() => { window.IntersectionObserver = undefined; });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await checkSelection(page, home);
+  await expect(page.locator('.motion')).toBeHidden();
+  await stationaryPixels(page);
+});
+
+test('foreground pixels change without moving controls, focus or identity', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await checkSelection(page, home);
+  await page.locator(selected).focus();
+  const state = () => page.evaluate(() => [
+    location.href, document.activeElement.outerHTML, document.body.innerText,
+    ...Array.from(document.querySelectorAll('button, a, .creator'), el =>
+      [el.outerHTML, el.getBoundingClientRect().toJSON()])
+  ]);
+  const before = await state();
+  const canvas = page.locator('.sky canvas');
+  await canvas.evaluate(c => { window.first = c.toDataURL(); });
+  await expect.poll(() => canvas.evaluate(c => window.first !== c.toDataURL())).toBe(true);
+  expect(await state()).toEqual(before);
+  await page.locator('.motion').tap();
+  await page.locator('.world[aria-pressed=false]').first().click();
+  await expect(page.locator('.motion')).toHaveText('Resume motion');
+  await stationaryPixels(page);
+});
+
+test('seeded layers change in distinct regions and reuse planet textures', async ({ page }) => {
+  await page.goto('/');
+  await checkSelection(page, home);
+  const result = await page.evaluate(async () => {
+    const { renderer } = await import('/observatory/render.mjs');
+    const layout = { width: 600, height: 400, star: { x: 300, y: 190 } };
+    const worlds = [17, 41].map((seed, i) => {
+      const x = i ? 498 : 102, y = i ? 240 : 108;
+      return { x, y, left: x - 55, top: y - 55, width: 110, height: 110, radius: 26,
+        rx: 200, ry: 110, world: { id: String(i), visual: {
+          seed, palette: ['#081120', '#83ecdc'], orbitGroup: 1 } } };
+    });
+    let writes = 0;
+    const proto = CanvasRenderingContext2D.prototype;
+    const put = proto.putImageData;
+    proto.putImageData = function (...args) { writes++; return put.apply(this, args); };
+    function create() {
+      const canvas = document.createElement('canvas');
+      const draw = renderer(canvas);
+      return time => {
+        draw(layout, worlds, '0', 1, time);
+        return canvas.getContext('2d').getImageData(0, 0, 600, 400).data;
+      };
+    }
+    const frame = create();
+    const a = frame(1500), b = frame(4500);
+    const counts = { core: 0, corona: 0, sky: 0, surface: 0, halo: 0, other: 0 };
+    for (let i = 0; i < a.length; i += 4) {
+      // Compare visible green over black, including changes in opacity.
+      if (Math.abs(a[i+1] * a[i+3] - b[i+1] * b[i+3]) < 5 * 255) continue;
+      const x = i / 4 % 600, y = Math.floor(i / 2400);
+      const sun = Math.hypot(x - 300, y - 190);
+      const [one, two] = worlds.map(w => Math.hypot(x - w.x, y - w.y));
+      if (sun < 24) counts.core++;
+      if (sun > 31 && sun < 75) counts.corona++;
+      if (sun > 120 && Math.min(one, two) > 80) counts.sky++;
+      if (two < 22) counts.surface++;
+      if (one > 36 && one < 41) counts.halo++;
+      if (two > 36 && two < 41) counts.other++;
+    }
+    const same = pixels => a.every((v, i) => v === pixels[i]);
+    return { ...counts, repeat: same(frame(1500)), writes, seeded: same(create()(1500)) };
+  });
+  expect(result).toMatchObject({ core: 0, other: 0, repeat: true, seeded: true, writes: 2 });
+  expect(result.corona).toBeGreaterThan(1000);
+  expect(result.sky).toBeGreaterThan(10);
+  expect(result.sky).toBeLessThan(2000);
+  expect(result.surface).toBeGreaterThan(20);
+  expect(result.halo).toBeGreaterThan(100);
 });

@@ -26,6 +26,7 @@ function enhance(worlds) {
   const buttons = new Map();
   const observable = typeof IntersectionObserver === 'function';
   let sizeObserver, visibilityObserver, geometry, page, dpr, paused = false;
+  let elapsed = 0;
   let selected = restore(worlds, new URL(location.href));
 
   function fallbackMode() {
@@ -48,7 +49,10 @@ function enhance(worlds) {
   function listen(target, type, fn) {
     target.addEventListener(type, safe(fn), { signal: listeners.signal });
   }
-  const schedule = scheduler(safe(time => draw(geometry, page, selected, dpr, time)),
+  const schedule = scheduler(safe(time => {
+    elapsed = time;
+    draw(geometry, page, selected, dpr, elapsed);
+  }),
     fn => requestAnimationFrame(fn), id => cancelAnimationFrame(id));
 
   function resize() {
@@ -92,7 +96,7 @@ function enhance(worlds) {
     if ((focused === reset && reset.hidden) || (stage.contains(focused) && focused.style.visibility === 'hidden')) {
       buttons.get(selected).focus({ preventScroll: true });
     }
-    draw(geometry, page, selected, dpr);
+    draw(geometry, page, selected, dpr, elapsed);
   }
 
   function select(action) {

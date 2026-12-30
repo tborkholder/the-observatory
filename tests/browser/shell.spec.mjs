@@ -159,3 +159,51 @@ test('canonical sharing metadata, landmarks and error exclusions without scripts
     }
   }
 });
+
+test('one aligned brand on every route, keyboard return and name-only hover', async ({ page }) => {
+  test.setTimeout(90000);
+  const brand = page.getByRole('link', { name: 'The Observatory', exact: true }).and(page.locator('header a'));
+  for (const path of paths) {
+    await page.goto(path + '?review=1');
+    await expect(page.locator('header .brand')).toHaveCount(1);
+    await expect(brand).toHaveAttribute('href', '/');
+    await expect(brand.locator('[aria-hidden=true]')).toHaveText('✦');
+    await page.mouse.move(0, 0);
+    await expect(brand).toHaveCSS('text-decoration-line', 'none');
+    for (const width of [320, 390, 768, 829, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 850 });
+      const aligned = await brand.evaluate(a => {
+        const [icon, label] = [...a.children].map(el => el.getBoundingClientRect());
+        const box = a.getBoundingClientRect();
+        return box.width >= 44 && box.height >= 44 && box.left >= 0 && box.right <= innerWidth &&
+          icon.right < label.left && label.right <= box.right + 1 && label.height < 40 &&
+          Math.abs(icon.top + icon.height / 2 - label.top - label.height / 2) < 1;
+      });
+      expect(aligned, path + ' at ' + width).toBe(true);
+    }
+    await brand.hover();
+    await expect(brand).toHaveCSS('text-decoration-line', 'none');
+    await expect(brand.locator('[aria-hidden]')).toHaveCSS('text-decoration-line', 'none');
+    await expect(brand.locator('span').last()).toHaveCSS('text-decoration-line', 'underline');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(brand).toBeFocused();
+    await expect(brand).toHaveCSS('outline-width', '3px');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL('/');
+    await page.goto(path + '?click=1');
+    await brand.click();
+    await expect(page).toHaveURL('/');
+  }
+});
+
+test.describe('brand touch', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 740 } });
+  test('tap the mark to return home from every route', async ({ page }) => {
+    for (const path of paths) {
+      await page.goto(path + '?tap=1');
+      await page.locator('.brand [aria-hidden]').tap();
+      await expect(page).toHaveURL('/');
+    }
+  });
+});

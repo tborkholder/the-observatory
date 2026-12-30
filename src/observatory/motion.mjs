@@ -4,14 +4,16 @@ export function eligible(state) {
 
 export function scheduler(draw, request, cancel) {
   const state = {};
-  let frame = null, last = -Infinity;
+  let frame = null, last = null, elapsed = 0;
 
   function tick(time) {
     frame = null;
     if (!eligible(state)) return;
-    if (time - last >= 1000 / 30) {
+    if (last === null || time - last >= 1000 / 30) {
+      // All periods divide two minutes. Paused wall time never enters the phase.
+      if (last !== null) elapsed = (elapsed + time - last) % 120000;
       last = time;
-      draw(time);
+      draw(elapsed);
     }
     sync();
   }
@@ -20,8 +22,9 @@ export function scheduler(draw, request, cancel) {
     Object.assign(state, changes);
     if (eligible(state)) {
       if (frame === null) frame = request(tick);
-    } else if (frame !== null) {
-      cancel(frame);
+    } else {
+      last = null;
+      if (frame !== null) cancel(frame);
       frame = null;
     }
   }

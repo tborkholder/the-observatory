@@ -62,6 +62,8 @@
 		root * {args[0]}
 		import security
 		import private
+		@method expression `{err.status_code} == 405`
+		header @method Allow "GET, HEAD"
 		header Content-Type "text/html; charset=utf-8"
 		rewrite * /404.html
 		file_server

@@ -9,6 +9,7 @@ export async function smoke(origin, files, production = false) {
     const response = await fetch(origin + path, { redirect: 'manual', method });
     assert.equal(response.status, status, method + ' ' + path);
     const get = key => response.headers.get(key);
+    assert.equal(get('allow'), status === 405 ? 'GET, HEAD' : null, method + ' ' + path);
     for (const [key, value] of Object.entries(security)) assert.equal(get(key), value, path + ' ' + key);
     assert.equal(get('strict-transport-security'), null);
     assert.equal(get('access-control-allow-origin'), null);
