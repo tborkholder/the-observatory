@@ -75,7 +75,7 @@ test('public build is deterministic with unique metadata and working internal li
     if (name === 'index.html') assert.ok(html.includes(entry));
     assert.doesNotMatch(name === 'index.html' ? html.replace(entry, '') : html, /<script|Fictitious registry/i);
     for (const [, url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
-      if (url === '#main') assert.match(html, /id="main"/);
+      if (url === '#main' || url === '#work') assert.ok(html.includes('id="' + url.slice(1) + '"'));
       else if (!url.startsWith('https://')) assert.ok(files[url.slice(1) + (url.endsWith('/') ? 'index.html' : '')], url);
     }
   }
@@ -175,7 +175,7 @@ test('invalid professional links and PDF sources cannot replace valid output', t
   const before = snapshot();
   const file = join(cwd, reviewedResume.sourcePath);
   const good = readFileSync(file);
-  assert.equal(Object.keys(before).length, 24);
+  assert.equal(Object.keys(before).length, 25);
   assert.deepEqual(before[reviewedResume.outputPath], good);
   const pageFile = join(cwd, 'src/content/professional.json');
   const original = readFileSync(pageFile);
@@ -223,7 +223,7 @@ test('pending approval excludes the asset from build and verification', t => {
   assert.deepEqual(snapshot(), before);
   rmSync(join(cwd, reviewedResume.sourcePath));
   build();
-  assert.equal(Object.keys(snapshot()).length, 23);
+  assert.equal(Object.keys(snapshot()).length, 24);
   assert.doesNotMatch(read('resume/index.html'), /download=|\.pdf/);
   assert.ok(read('resume/index.html').includes(pendingText));
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
@@ -231,7 +231,7 @@ test('pending approval excludes the asset from build and verification', t => {
     import { pack, verify, paths } from './scripts/artifact.mjs';
     const commit = 'b'.repeat(40);
     const hash = pack('dist', 'review', files, { commit });
-    if (paths.some(p => p.endsWith('.pdf')) || verify('review', commit, hash).size !== 23) process.exit(1);
+    if (paths.some(p => p.endsWith('.pdf')) || verify('review', commit, hash).size !== 24) process.exit(1);
   `], { cwd, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
 });

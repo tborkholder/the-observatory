@@ -10,7 +10,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 
 ## Project state
 
-**Task 0.4 release hardening — merged and independently reviewed; Task 0.4A final visual refinements planned before launch.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The [résumé page](http://127.0.0.1:4173/resume/) offers an approved PDF by native download. The site has not been deployed.
+**Task 0.4B — [homepage and Time Machine](docs/architecture/TIME_MACHINE.md) under review after merged 0.4A.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The [résumé page](http://127.0.0.1:4173/resume/) offers an approved PDF by native download. The site has not been deployed.
 
 - Intended production domain: https://theborkholder.com (deployment pending).
 - Professional profile: https://www.linkedin.com/in/travis-borkholder
@@ -53,9 +53,11 @@ npm run preview
 
 On Linux use `npx playwright install --with-deps chromium firefox webkit` for system libraries. Browser tests use loopback port 14173 and temporary fixture servers on OS-assigned ports. Preview binds only to [127.0.0.1:4173](http://127.0.0.1:4173/). Use `npm run preview -- 4174` for a different port. Rebuild and restart after edits. Each successful build replaces the disposable `dist/` folder. Keep previews local. Canonicals and the sitemap describe intended paths only. Both previews send `X-Robots-Tag: noindex, nofollow` on every response. Normal HTML is indexable if served without that header. Keep the preview private. Use one integer port from 0 to 65535. Port 0 prints a free loopback URL. For a busy port, stop only your own preview with Ctrl+C or choose another port. Rebuild, restart and refresh to see changes.
 
-On the homepage, select a world by click, tap, Enter or Space. **View case study** follows the canonical route. Try [the selected Observatory](http://127.0.0.1:4173/?world=the-observatory) or browse Projects without JavaScript.
+The homepage opens in its standard presentation. Time Machine begins at `/?era=1990s`. Use the timeline for `2000s`, `2010s`, `2020s` or `Today` and close it to return. Try `help` in the 1990s command field. Dev layer shows a local snapshot. The optional presentations share the same static selected work and project paths.
 
-With one world, Previous and Next stay hidden. **Reset selection** appears whenever the URL contains a `world` parameter, even if the value is unknown or repeated. Reset removes all `world` parameters, preserves other parameters and the fragment, then disappears. Back and Forward restore the matching control state. With multiple worlds, Reset stays visible and is disabled when there is nothing to reset.
+On the homepage, open a world summary by click, tap, Enter or Space. **View case study** follows the canonical route. Try [the selected Observatory](http://127.0.0.1:4173/?world=the-observatory) or browse Projects without JavaScript.
+
+Previous and Next appear only when worlds span multiple pages. **Reset selection** appears whenever the URL contains a `world` parameter, even if the value is unknown or repeated. Reset removes all `world` parameters, preserves other parameters and the fragment, then disappears. Back and Forward restore the matching control state.
 
 Add a public-safe record to [registry.json](src/content/registry.json) and a plain-text entry in [studies.json](src/content/studies.json) under the same immutable ID. Follow the [registry contract](docs/specifications/PROJECT_REGISTRY.md). The builder checks exact internal routes and reviewed external URLs in [site.mjs](src/content/site.mjs). Review rights, claims and destinations with the owner before publication. Use synthetic data only in isolated tests.
 

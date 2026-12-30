@@ -67,12 +67,7 @@ em { color: var(--mint) }
 h2, h3 { font-size: clamp(1.4rem, 3vw, 2rem) }
 article { max-width: 64ch; margin: auto }
 article h2 { margin-top: 1.5em; font-size: 1.45rem }
-.hero {
-  display: grid;
-  grid-template-columns: 1.06fr 1fr;
-  align-items: center;
-  margin-bottom: clamp(3rem, 6vw, 5rem);
-}
+.hero { display: grid; align-items: center }
 .hero img { width: 100%; height: auto }
 .hero p:not(.label) { max-width: 45ch }
 .label {
@@ -106,7 +101,6 @@ article h2 { margin-top: 1.5em; font-size: 1.45rem }
 .worlds p { max-width: 68ch; margin: .5rem 0 0 }
 .role { font-size: .88rem }
 @media (max-width: 46rem) {
-  .hero { grid-template-columns: 100%; margin-bottom: 1.25rem }
   .hero img { width: min(90%, 19rem); justify-self: center }
   h1 { font-size: clamp(1.8rem, 10vw, 3.6rem) }
   header, nav { justify-content: center }
@@ -119,6 +113,10 @@ article h2 { margin-top: 1.5em; font-size: 1.45rem }
 [hidden] { display: none !important }
 .sky { position: relative; min-width: 0; text-align: center }
 .sky img { vertical-align: middle }
+/* Reserve the mobile chart while the scene loads. Release it for static fallback. */
+@media (scripting: enabled) and (max-width: 50rem) {
+  .sky:has(.static-dev[hidden]) { min-height: 438px }
+}
 .chart.preparing { position: absolute; inset: 0; visibility: hidden }
 .stage { position: relative; height: clamp(390px, 35vw, 450px); isolation: isolate }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100% }
@@ -159,7 +157,7 @@ button[aria-disabled="true"] { color: #a2b1cc; border-color: var(--line); cursor
   text-shadow: 0 1px 3px var(--night), 0 0 6px var(--night);
 }
 .world[aria-pressed="true"] { color: var(--mint); text-decoration: underline; text-underline-offset: 3px }
-.chart-tools, .paging, .selection, .actions {
+.chart-tools, .paging {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -169,27 +167,109 @@ button[aria-disabled="true"] { color: #a2b1cc; border-color: var(--line); cursor
 .chart-tools, .paging { min-height: 44px; font-size: .8rem }
 .motion::before { content: 'Ⅱ'; margin-right: .55rem }
 .motion.resume::before { content: '▷' }
-.selection {
-  background: linear-gradient(110deg, #10233e, #0b162b);
-  border: 1px solid #395774;
-  border-radius: .9rem;
-  padding: var(--gap);
-  gap: var(--gap);
-  justify-content: space-between;
-  margin-bottom: clamp(3rem, 6vw, 5rem);
+dialog:not([open]) { display: none }
+dialog {
+  width: min(94vw,30rem); max-height: 86dvh; padding: clamp(1rem,4vw,2rem);
+  border: 1px solid var(--mint); background: var(--night); color: var(--body);
+  border-radius: 1rem; overscroll-behavior: contain; box-shadow: 0 20px 80px #0009;
 }
-.selection > div:first-child { flex: 1 1 26rem; min-width: 0 }
-.selection p, .selection h2 { margin: .55rem 0 0 }
-.actions { flex-direction: column; max-width: 100% }
+dialog::backdrop { background: #03091ada; backdrop-filter: blur(6px) }
+html:has(dialog[open]) { overflow: hidden }
+dialog h2 { margin-top: .6rem; font-size: 1.8rem }
+dialog h3 { font-size: 1rem }
+dialog .dismiss { float: right; margin: 0 0 .5rem .6rem }
+.inspector { width: min(94vw,38rem); font-size: .91rem }
+.inspector dl { display: grid; grid-template-columns: 43% 57%; font: .84rem/1.6 monospace }
+.inspector dd { margin: 0; color: var(--mint) }
 .announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-@media (min-width: 60rem) {
-  .hero { grid-template-columns: 45% 55%; margin-bottom: 2rem }
-  .hero h1 { font-size: min(5.65vw, 4.25rem) }
+.chart { position: relative }
+.chart-tools { margin-bottom: .2rem }
+.paging { display: inline-flex }
+.paging button, .reset { border-color: transparent; padding: .25rem; font-size: .76rem }
+.reset { margin-left: .75rem }
+.count { color: var(--mint) }
+@media (max-width: 31rem) {
+  .world { max-width: 43%; font-size: .76rem }
+  .stage { height: 470px }
+  .hero .links { margin-top: .85rem }
+  .paging { gap: .3rem }
+  .reset { margin-left: .3rem }
 }
-@media (max-width: 59.999rem) {
-  .hero { grid-template-columns: 100%; margin-bottom: 1.5rem }
-  .sky { margin-top: 1rem }
-  .sky img { max-width: 24rem }
+
+/* Homepage and shared navigation */
+header { display: grid; grid-template-columns: auto 1fr auto; gap: 0 2vw; min-height: 90px; padding: .5rem 0 }
+header nav { justify-content: end }
+.machine, .paper, .hero .primary { display: inline-flex; gap: .55rem; align-items: center; justify-content: center; text-decoration: none }
+.machine, .paper { border: 1px solid #56718f; padding: .48rem 1rem; border-radius: 3rem; color: var(--ink); font-weight: 600 }
+.machine { color: var(--mint) }
+.machine svg, .paper svg { flex: none }
+body { width: min(89%, 1200px); --ink: #f1f6ff; --body: #bdcbe1 }
+main:has(.hero) { padding-block: clamp(1.6rem,4vw,3.4rem) }
+.hero { grid-template-columns: 46% 54%; margin-bottom: clamp(2rem,4vw,3.4rem) }
+.hero h1 { font-size: clamp(2.5rem,5.7vw,82px); line-height: 1.01; margin: .25em 0 .3em }
+.hero p { margin: 0; max-width: 43ch; font-size: clamp(17px,1.38vw,19px) }
+.hero .label { font-size: clamp(11px,1vw,14px); letter-spacing: .1em }
+.hero .links { gap: .7rem; font-size: .94rem }
+.hero .links a { min-height: 52px; padding-inline: 1.25rem }
+.work-head, .work-row, .invitations { border-top: 1px solid var(--line) }
+.work-head { display: flex; justify-content: space-between; align-items: center; padding-block: 1.4rem }
+.work-head a, .work-copy a { font-weight: 600; font-size: .89rem; text-decoration: none }
+.work-head a:hover, .work-copy a:hover, .work-title a:hover { text-decoration: underline }
+.work-head h2 { font: 500 clamp(1.7rem,3.1vw,2.6rem)/1.15 Georgia, serif }
+.work-row { max-width: none; display: grid; grid-template-columns: 42% 1fr; gap: 0 5%; padding-block: clamp(2rem,4vw,3.5rem); font-size: .96rem }
+.work-title { align-self: end }
+.work-title a { color: var(--ink); text-decoration: none }
+.work-title h3 { margin-top: .24em; font-size: clamp(1.45rem,2.5vw,2rem) }
+.work-row p { margin: .7rem 0 }
+.work-row .role { margin: .3rem 0 0; color: var(--ink) }
+.art {
+  grid-area: 1 / 1 / 3 / 2; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 65% 30%,#17405b,#0c192f 80%);
+  border: 1px solid #30506c; border-radius: 1rem; padding: 6%; min-height: 230px;
+  color: #90f2dd; container-type: inline-size; align-self: stretch;
+}
+.art img { width: 95%; height: auto }
+.editor { width: 96%; display: grid; grid-template-columns: 12% repeat(3,1fr); gap: 2.6cqw; border-radius: 2cqw; border: 1px solid #5a839a; padding: 3cqw; background: #091527; font: 600 3.4cqw/1.5 system-ui; box-shadow: 0 1rem 2rem #02091366 }
+.editor div { grid-column: 1 / -1; border-bottom: 1px solid #33536e; padding-bottom: 2cqw; color: #edf7ff }
+.editor span { float: right; color: #90f2dd; font-weight: 400 }
+.editor aside { grid-row: span 2; text-align: center; font-size: 5cqw; line-height: 1.95; border-right: 1px solid #33536e }
+.editor svg { grid-column: span 3; width: 100%; background: #10233d; padding: 2cqw; border: 1px solid }
+.editor i { height: 10cqw; border-radius: 1cqw; background: repeating-linear-gradient(90deg,#90f2dd88 0 9%, transparent 9% 15%); clip-path: polygon(0 40%,30% 40%,30% 60%,45% 60%,45% 20%,60% 20%,60% 45%,75% 45%,75% 0,100% 0,100% 100%,0 100%) }
+.editor i:nth-last-child(2) { filter: hue-rotate(85deg); transform: scaleX(-1) }
+.components-art { background: radial-gradient(ellipse,#402d64,#14152d); color: #d4c0ff }
+.diagram { text-align: center; width: 100%; font: 600 4cqw/1.3 ui-monospace,monospace }
+.diagram b, .diagram span { display: inline-block; padding: 3cqw; background: #100f25; border: 1px solid; border-radius: 2cqw }
+.diagram svg { width: 88%; display: block; margin: auto }
+.diagram div { display: flex; gap: .25rem; justify-content: space-between }
+.invitations { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,23rem),1fr)); gap: 2rem; padding-top: 2rem }
+.invitations :is(button,a) { color: var(--mint); font: 600 1.4rem/1.3 system-ui; padding: 0; border: none; text-decoration: none; text-align: left }
+.invitations :is(button,a):hover { text-decoration: underline }
+.invitations p { margin-top: .5rem; max-width: 55ch }
+@media (max-width: 52rem) {
+  header { grid-template-columns: 1fr auto; justify-items: start }
+  header nav { grid-area: 2 / 1 / 3 / 3; width: 100%; justify-content: space-between; gap: .2rem }
+  header .brand { justify-content: start }
+}
+@media (max-width: 50rem) {
+  .hero, .work-row { grid-template-columns: 100%; gap: 1rem }
+  .hero h1 { font-size: min(11.6vw,4rem) }
+  .hero .links { margin-top: 1rem }
+  .art { grid-area: auto; max-height: 360px }
+  .art img, .editor, .diagram { max-width: 380px }
+  .work-copy p:first-child { margin-top: 0 }
+  .sky img { max-width: 20rem }
+}
+@media (max-width: 28rem) {
+  body { width: 91% }
+  .brand { font-size: clamp(14px,4.35vw,18px); gap: .25rem }
+  .brand span[aria-hidden] { font-size: 1.35rem }
+  header nav, header .machine { font-size: clamp(12px,3.6vw,15px) }
+  header .machine { gap: .22rem; padding-inline: .44rem }
+  .hero .links { gap: .45rem; font-size: .82rem }
+  .hero .links a { padding-inline: .72rem; min-height: 46px; gap: .35rem }
+  .hero .label { letter-spacing: .05em }
+  .work-head h2 { font-size: 1.5rem }
+  .work-head a { font-size: .79rem }
 }
 
 /* Case studies and the registry-backed AI collection */
@@ -265,4 +345,158 @@ button[aria-disabled="true"] { color: #a2b1cc; border-color: var(--line); cursor
   .professional section { display: grid; grid-template-columns: 1fr 2.3fr; column-gap: var(--gap) }
   .professional section > :not(h2) { grid-column: 2 }
   .professional section > :nth-child(2) { margin-top: 0 }
+}
+
+/* Keep the chart controls within reach without a second desktop toolbar. */
+.hero .label { max-width: none }
+.hero .primary:focus-visible, .invitations button:focus-visible { outline-offset: 4px }
+.chart-tools, .paging, .reset { vertical-align: middle }
+[data-era] .terminal button { white-space: nowrap }
+@media (min-width: 64rem) {
+  .chart-tools { display: inline-flex; margin: 0 }
+  .stage { height: 404px }
+  .chart-tools button { padding-inline: .7rem }
+  .hero { margin-bottom: 2.1rem }
+  .work-row { padding-block: 2rem }
+}
+@media (max-width: 50rem) {
+  .art { container-type: normal; padding: 1rem }
+  .art img { max-height: 285px }
+  .editor { font-size: clamp(11px,3vw,13px); gap: 8px; padding: 12px }
+  .editor div { padding-bottom: 8px }
+  .editor svg { padding: 5px }
+  .editor aside { font-size: 16px }
+  .editor i { height: 32px }
+  .diagram { font-size: clamp(12px,3.4vw,15px) }
+  .diagram b, .diagram span { padding: 10px }
+}
+
+/* The timeline is optional. Inner routes never receive an era attribute. */
+.timeline, .years, .timeline strong, .terminal div { display: flex; align-items: center; gap: .45rem }
+.timeline { justify-content: space-between; border-bottom: 1px solid #577295; padding-block: .45rem; color: var(--ink) }
+.timeline strong { font-size: .88rem }
+.timeline button { border-color: transparent }
+.timeline button:hover { border-color: var(--mint) }
+.years button { min-width: 3.8rem }
+.timeline .exit { font-size: 1.45rem; padding: 0; border-color: #607797 }
+.timeline [aria-pressed=true] { background: var(--mint); color: var(--night); text-decoration: underline; text-underline-offset: 4px }
+.story {
+  border-block: 1px solid var(--line); display: grid; grid-template-columns: 35% 1fr; gap: 1rem;
+  padding: 2rem; align-items: center; background: #142541; margin-bottom: 2rem; border-radius: 1rem;
+}
+.story h2 { margin-top: .3rem }
+.review { display: flex; flex-wrap: wrap; gap: 0 1rem; font-size: .9rem }
+.memory { margin: 0; max-width: 62ch }
+.static-dev { display: block; margin: auto }
+.hero .welcome { margin-bottom: 1rem; color: #ffed63; font: bold 1rem/1.3 monospace }
+.terminal { background: #01051b; border: 2px inset silver; font-size: .85rem; padding: .7rem; margin-top: 1rem }
+.terminal label { color: #78ffff }
+.terminal .run { flex: none }
+.terminal input { min-width: 0; flex: 1; font: inherit; min-height: 44px; color: #91ffa1; background: #000; border: 1px solid #83c9ec; padding: 0 .5rem }
+.terminal div { margin-block: .35rem }
+.terminal .feedback { display: block; color: #91ffa1 }
+@media (max-width: 50rem) {
+  .timeline { display: grid; grid-template-columns: 1fr auto; gap: .25rem }
+  .years { grid-area: 2 / 1 / 3 / 3; justify-content: space-between; gap: .15rem }
+  .years button { min-width: 44px; padding: .25rem clamp(3px,1vw,12px); font-size: .77rem }
+  .story { grid-template-columns: 100%; padding: 1.15rem }
+}
+
+/* Discovery · a hand-built night sky in a desktop window. */
+[data-era="1990s"] {
+  --night: #040337; --mint: #60ffff; --line: #7575dd; --body: #e8edff; --ink: #fff475;
+  font-family: "Courier New",monospace;
+  background: radial-gradient(1.4px 1.4px at 40px 23px,white,transparent) 0 0/91px 87px,
+    radial-gradient(1px 1px at 18px 12px,#54ffff,transparent) 0 0/57px 65px,
+    radial-gradient(2px 2px at 31px 19px,#ff62d2,transparent) 0 0/151px 167px,var(--night);
+}
+[data-era="1990s"] .timeline {
+  background: linear-gradient(90deg,#071581,#0859c6);
+  padding: .35rem .65rem; border: 3px outset #ececec; color: white;
+}
+[data-era="1990s"] :is(h1,h2,h3) { font-family: monospace; font-weight: bold; text-shadow: 2px 2px #a10072 }
+[data-era="1990s"] h1 { font-size: min(4.45vw,64px) }
+[data-era="1990s"] :is(button:not(.world),.hero .links a) {
+  border: 3px outset #eee; border-radius: 0; background: #d5d5dc; color: #121326; font-family: monospace;
+}
+[data-era="1990s"] button:not(.world):is([aria-pressed=true],:active) { border-style: inset; background: #ffff91 }
+[data-era="1990s"] button:not(.world):hover { background: white }
+[data-era="1990s"] :is(.art,.editor,.story,dialog) { border: 3px ridge #ddd; border-radius: 0; background: #090953 }
+[data-era="1990s"] .stage canvas { image-rendering: pixelated; filter: saturate(1.35) }
+[data-era="1990s"] .art { filter: saturate(1.5); image-rendering: pixelated }
+[data-era="1990s"] .world { font-family: monospace; color: #baffff }
+[data-era="1990s"] .world[aria-pressed=true] { color: #ffe65f }
+
+/* Expression · layered aqua glass and a curved media stage. */
+[data-era="2000s"] {
+  --night: #042238; --mint: #86faff; --body: #e0f6ff; --line: #3986a6;
+  background: radial-gradient(ellipse at 60% 0,#09648c,transparent 34rem),
+    repeating-linear-gradient(135deg,#ffffff05 0 2px,transparent 2px 6px), #031629;
+  font-family: Verdana, sans-serif;
+}
+[data-era="2000s"] :is(h1,h2,h3) { font-family: Arial,sans-serif; font-weight: 900; font-style: italic; letter-spacing: -.06em; text-shadow: 0 3px 0 #012744,0 6px 16px #001121 }
+[data-era="2000s"] h1 { font-size: min(4.85vw,68px) }
+[data-era="2000s"] :is(.chart,.story,.art) {
+  border: 2px solid #56cde7; border-radius: 3rem .9rem 3rem .9rem;
+  background: linear-gradient(166deg,#acf6ff33 2%,transparent 14%,#00304c33 39%,#001329 40%),
+    radial-gradient(ellipse at center,#085783,#021326);
+  box-shadow: inset 0 3px 3px #dfffffd9,inset 0 -6px 20px #008fe5aa,0 12px 28px #0007;
+}
+[data-era="2000s"] .chart { padding-block: .4rem 1rem }
+[data-era="2000s"] .hero > div:first-child { padding-right: 4% }
+[data-era="2000s"] :is(.timeline,.work-head) { padding: .6rem; border-radius: .9rem; background: linear-gradient(#236389,#123650 50%,#00203a 51%,#15486e); border: 1px solid #53c2ed }
+[data-era="2000s"] :is(button:not(.world),.hero .links a) {
+  color: white; border: 1px solid #76dbf6; background: linear-gradient(#236b97,#114466 49%,#03283f 50%,#0b5679);
+  box-shadow: inset 0 1px white,0 3px 6px #0005;
+}
+[data-era="2000s"] :is(.hero .links .primary,.timeline [aria-pressed=true],button:not(.world):hover) {
+  background: linear-gradient(#d5ffff,#67eaff 49%,#27cbe3 50%,#93fffd); color: #03182b;
+}
+[data-era="2000s"] .art { background: radial-gradient(ellipse at top,#117397,#011226) }
+[data-era="2000s"] .editor { transform: rotate(-3deg) }
+
+/* Adaptation · a flat map and a print-like responsive grid. */
+[data-era="2010s"] {
+  color-scheme: light; --night: #fffcf1; --ink: #004c50; --mint: #006563; --body: #253d46; --line: #9eb7b1;
+  background: var(--night); font-family: "Trebuchet MS",Arial,sans-serif;
+}
+[data-era="2010s"] :is(h1,h2,h3) { font: 800 2rem/1.05 Arial,sans-serif; letter-spacing: -.045em }
+[data-era="2010s"] h1 { font-size: min(4.5vw,63px) }
+[data-era="2010s"] em { color: #124db5; font-style: normal }
+[data-era="2010s"] :is(.art,.story,.editor,button,.hero .links a,dialog,.diagram *) { border-radius: 0; box-shadow: none }
+[data-era="2010s"] .chart { color: white; background: #143fa9; padding-block: .5rem 1rem; --ink: white; --body: white; --mint: #fff196; --line: #80b7ff; --night: #0a2974 }
+[data-era="2010s"] .hero > div:first-child { padding-right: 5% }
+[data-era="2010s"] .story { background: #ffbf49; border: 0; color: #122638 }
+[data-era="2010s"] .story :is(.label,h2) { color: #133449 }
+[data-era="2010s"] .art { background: #143fa9; border: 0 }
+[data-era="2010s"] .components-art { background: #006563; color: white }
+[data-era="2010s"] .primary:hover { color: white; background: #10378d }
+[data-era="2010s"] :focus-visible { outline-color: #bb2852 }
+[data-era="2010s"] .chart :focus-visible { outline-color: white }
+[data-era="2010s"] button[aria-disabled=true] { color: #d0e1ff }
+
+/* Architecture · modular dotted workspace with a lavender inspector. */
+[data-era="2020s"] {
+  --night: #17171e; --ink: #faf8ff; --body: #d2d1df; --mint: #d3baff; --line: #514962;
+  background: radial-gradient(1px 1px,#8b86b755,transparent) 0 0/16px 16px,var(--night);
+}
+[data-era="2020s"] :is(.chart,.work-row,.story,.timeline,dialog) { border: 1px solid var(--line); border-radius: .55rem; background: #20202b; padding: 1rem }
+[data-era="2020s"] .timeline { padding: .45rem }
+[data-era="2020s"] .chart { background: radial-gradient(1px 1px,#b4a6ea77,transparent) 0 0/15px 15px,#1b1b27; padding-inline: 0 }
+[data-era="2020s"] .work-row { margin-top: 1rem }
+[data-era="2020s"] .art { background: #282637; border-radius: .4rem; border-color: #645d79; color: #dacaff }
+[data-era="2020s"] :is(button,.hero .links a,.editor) { border-radius: .35rem }
+[data-era="2020s"] :is(.timeline,.label,button,.count,dialog h3) { font-family: ui-monospace,Consolas,monospace }
+[data-era="2020s"] :is(h1,h2,h3) { font-family: system-ui,sans-serif; font-weight: 650; letter-spacing: -.055em }
+[data-era="2020s"] h1 { font-size: min(5.25vw,75px) }
+[data-era="2020s"] .hero > div:first-child { padding-right: 4% }
+[data-era="2020s"] .inspector dd { border-left: 1px solid var(--line); padding-left: .6rem }
+@media (max-width: 50rem) {
+  [data-era] .hero h1 { font-size: min(10.6vw,3.7rem) }
+  [data-era="1990s"] .hero h1 { font-size: min(9.4vw,3.3rem) }
+  [data-era] .hero > div:first-child { padding-right: 0 }
+  [data-era="2000s"] .hero .links a { padding-inline: .65rem; font-size: .8rem }
+  [data-era] .timeline { padding-inline: .25rem }
+  [data-era] .years button { font-size: clamp(12px,3.5vw,15px) }
+  [data-era="2010s"] .work-head h2 { font-size: 1.5rem }
 }

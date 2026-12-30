@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import registry from '../src/content/registry.json' with { type: 'json' };
 import studies from '../src/content/studies.json' with { type: 'json' };
 import copy from '../src/content/publicCopy.json' with { type: 'json' };
+import { featured } from '../src/content/work.mjs';
 import { destinations } from '../src/content/site.mjs';
 import { projectPath } from '../src/contracts/validate-registry.mjs';
 import { projectScene } from '../src/observatory/model.mjs';
@@ -21,7 +22,7 @@ test('approved world identities, provenance, joins and shared route lists', () =
   ]);
   assert.deepEqual(Object.keys(studies).sort(), projects.map(p => p.id).sort());
   const routes = projects.map(p => projectPath(p.slug));
-  assert.deepEqual(paths(pages.get('/')), routes);
+  assert.deepEqual(paths(pages.get('/')), [...routes].reverse().flatMap(path => [path, path]));
   assert.deepEqual(paths(pages.get('/projects/')), routes);
   assert.deepEqual(paths(pages.get('/ai-engineering/')), routes.slice(0, 2));
   assert.deepEqual(projectScene(registry).worlds.map(w => w.path), routes);
@@ -69,4 +70,16 @@ test('optional evidence and actions disappear and shared labels stay plain text'
   p.links = [{ label: text, kind: 'article', href: '/about/' }];
   assert.equal(page().split(escape(text)).length - 1, 4);
   assert.ok(!page().includes(text));
+});
+
+test('editorial ranking tolerates new and missing IDs without changing the source', () => {
+  const extra = ['new-b','new-a'].map(id => ({ id, featured: true }));
+  const source = [...projects, ...extra];
+  const ids = list => featured(list).map(p => p.id);
+  assert.deepEqual(ids(source), ['customer-dashboard','galaxy-engine','observatory','new-a','new-b']);
+  assert.deepEqual(ids([...source].reverse()), ids(source));
+  assert.deepEqual(ids([{...projects[2], featured:false}, projects[0]]), ['observatory']);
+  assert.deepEqual(ids([]), []);
+  assert.throws(() => featured(source, ['x','x']));
+  assert.throws(() => featured(source, ['bad id']));
 });

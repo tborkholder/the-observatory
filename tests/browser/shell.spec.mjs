@@ -11,7 +11,9 @@ const paths = ['/', '/projects/', '/about/', '/ai-engineering/', '/resume/', '/c
 
 test('deep links, history and navigation without JS', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('View projects', { exact: false }).click();
+  await page.getByText('Explore projects', { exact: false }).click();
+  await expect(page).toHaveURL('/#work');
+  await page.locator('.work-head a').click();
   await expect(page).toHaveURL('/projects/');
   await page.locator(`main a[href="${detail}"]`).click();
   await expect(page).toHaveURL(detail);
@@ -78,6 +80,10 @@ test('keyboard skip and visible focus', async ({ page }) => {
   await expect(page.locator('.primary')).toBeFocused();
   await expect(page.locator('.primary')).toHaveCSS('outline-width', '3px');
   await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/#work');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.work-head a')).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/projects/');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
@@ -114,7 +120,7 @@ test.describe('touch', () => {
   test('tap through to a project', async ({ page }) => {
     await page.goto('/');
     await page.locator('.primary').tap();
-    await page.locator(`main a[href="${detail}"]`).tap();
+    await page.locator(`.work-title a[href="${detail}"]`).tap();
     await expect(page).toHaveURL(detail);
   });
 });
@@ -206,4 +212,15 @@ test.describe('brand touch', () => {
       await expect(page).toHaveURL('/');
     }
   });
+});
+
+test('a direct era request without scripts retains all work and no dead controls', async ({ page }) => {
+  await page.goto('/?era=1990s');
+  await expect(page.locator('button:visible, input:visible, dialog:visible')).toHaveCount(0);
+  await expect(page.locator('.sky img')).toBeVisible();
+  const titles = page.locator('.work-title h3 a');
+  await expect(titles).toHaveText(['Customer Dashboard Platform','Galaxy Engine','The Observatory']);
+  await expect(page.locator('.work-row').first()).toContainText('approximate firsthand comparison');
+  await page.locator('.work-copy a').first().click();
+  await expect(page).toHaveURL('/projects/customer-dashboard/');
 });

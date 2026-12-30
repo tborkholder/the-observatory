@@ -1,5 +1,5 @@
 # Observatory development roadmap — v0.1
-**Status:** Milestones through 0.3 are accepted and merged. Task 0.4 release hardening merged and passed independent review. Final visual refinements 0.4A planned before launch; production gates remain open. No production launch claim.
+**Status:** Milestones through 0.3 are accepted and merged. Task 0.4 release hardening merged and passed independent review. 0.4A merged. The 0.4B review and production gates remain open. No production launch claim.
 
 | Milestone | Deliverable | Observable acceptance gate |
 |---|---|---|
@@ -39,6 +39,10 @@ The [planning PR](https://github.com/tborkholder/the-observatory/pull/4) defined
 ## Final visual refinements — 0.4A
 
 The owner requested [Task 0.4A](../tasks/TASK_0.4A_FINAL_VISUAL_REFINEMENTS.md): correct shared brand-link alignment/hover, strengthen ambient chart motion without moving targets, re-verify accessibility/performance and the immutable release candidate. Only after the owner reviews and accepts the refinement should separate 1.0 host preflight/launch authorization proceed. New worlds remain later work.
+
+## 0.4B · From FTP to AI
+
+0.4A merged in PR #15. [0.4B](../tasks/TASK_0.4B_OBSERVATORY_TIME_MACHINE.md) refreshes the professional homepage, on-demand chart and optional Time Machine. Independent review, owner copy and visual acceptance and verified post-merge candidate precede any separate launch decision.
 
 ## Later project sequence
 1. AI Development Orchestrator — independent application, use its workflow to manage subsequent projects where it actually improves engineering.

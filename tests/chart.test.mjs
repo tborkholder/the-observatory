@@ -1,8 +1,9 @@
+import { eraFrom, command } from '../src/observatory/time.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectScene, validateScene, initial, restore, transition } from '../src/observatory/model.mjs';
-import { layout, backing } from '../src/observatory/layout.mjs';
-import { pulse } from '../src/observatory/render.mjs';
+import { projectScene, present, validateScene, initial, restore, transition } from '../src/observatory/model.mjs';
+import { layout, backing, artwork } from '../src/observatory/layout.mjs';
+import { pulse, glint, orbits } from '../src/observatory/render.mjs';
 import { eligible, scheduler } from '../src/observatory/motion.mjs';
 import { synthetic } from './worlds.mjs';
 
@@ -147,4 +148,48 @@ test('clock advances only during eligible frames and resumes at the frozen phase
   tick(50040);
   tick(170010);
   assert.deepEqual(samples, [0, 50, 50, 90, 60]);
+});
+
+test('four orbit lights stay on their tracks and repeat without a seam', () => {
+  const tracks = orbits(600, 400);
+  assert.equal(tracks.length, 4);
+  for (const t of tracks) {
+    const [x, y] = glint(t, 0);
+    const [u, v] = glint(t, 1500);
+    const [a, b] = glint(t, 120000);
+    assert.ok(Math.hypot(x - a, y - b) < 1e-8);
+    assert.ok(Math.hypot(x - u, y - v) > 25);
+    assert.ok(Math.abs(((u*t.cos + v*t.sin)/t.rx)**2 + ((v*t.cos - u*t.sin)/t.ry)**2 - 1) < 1e-8);
+  }
+});
+
+test('only a single exact supported era activates the timeline', () => {
+  const parse = query => eraFrom(new URL('https://example.org/?' + query));
+  for (const key of ['1990s','2000s','2010s','2020s','Today']) assert.equal(parse('era=' + key), key);
+  for (const value of ['','era=today','era=Today&era=Today','era=constructor','era=%zz','era=1990s%00']) {
+    assert.equal(parse(value), null);
+  }
+});
+
+test('prompt can only dispatch reviewed words', () => {
+  for (const word of ['resume','résumé','about','contact','projects']) {
+    assert.equal(command(' ' + word.toUpperCase() + ' '), '/' + (word === 'résumé' ? 'resume' : word) + '/');
+  }
+  for (const action of ['help','exit','dev']) assert.equal(command(action), action);
+  for (const text of ['constructor','__proto__','/contact/','//invalid','dev;exit','<img>','javascript:1']) {
+    assert.equal(command(text), null);
+  }
+});
+
+test('spacious artwork grows within measured targets and scales down on phones', () => {
+  const world = { id: 'customer-dashboard', visual: { scale: 1.08 } };
+  const [styled] = present([world]);
+  const desktop = artwork(styled, 648);
+  const phone = artwork(styled, 350);
+  assert.ok(desktop.radius >= 32 * 1.35 && desktop.radius <= 32 * 1.5);
+  assert.ok(phone.radius < desktop.radius && phone.radius >= 32);
+  for (const art of [desktop, phone]) {
+    assert.ok(art.minWidth >= art.radius * 3.12);
+    assert.ok(art.marker >= art.radius + 9);
+  }
 });

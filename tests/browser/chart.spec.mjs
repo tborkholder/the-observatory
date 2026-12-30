@@ -81,7 +81,7 @@ test('real home, focus, touch, reduced motion, canonical return and axe', async 
   await instrument(page);
   await page.goto('/');
   await checkSelection(page, home);
-  await expect(page.locator('.summary')).toHaveText(home.summary);
+  await expect(page.locator('.summary')).toHaveText(await page.locator('[data-world="observatory"] .outcome').textContent());
   await expect(page.locator('.selection .role')).toContainText(home.role);
   await expect(page.locator('.stationary')).toBeVisible();
   await expect(page.locator('.motion')).toBeHidden();
@@ -95,7 +95,10 @@ test('real home, focus, touch, reduced motion, canonical return and axe', async 
   await expect(page.locator(selected)).toHaveCSS('outline-width', '3px');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/');
+  await expect(page.locator('.selection')).toBeVisible();
   await scan(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator(selected)).toBeFocused();
   for (const width of [1440,1024,768,390,320]) {
     await page.setViewportSize({ width, height: 800 });
     await geometry(page);
@@ -113,6 +116,8 @@ test('empty isolated catalog keeps the static homepage and usable project index'
     await expect(page.locator('.sky img')).toBeVisible();
     await expect(page.locator('.chart')).toHaveCount(0);
     await page.locator('.hero .primary').tap();
+    await expect(page.locator('#work')).toContainText('No featured worlds');
+    await page.locator('.work-head a').tap();
     await expect(page.locator('main')).toContainText('No project case studies');
   });
 });
@@ -122,19 +127,30 @@ test('all published worlds retain selection, fit and open their canonical storie
   await instrument(page);
   await page.goto('/');
   await checkSelection(page, home);
-  const next = page.getByRole('button', { name: 'Next', exact: true });
+  await expect(page.locator('.reset')).toBeHidden();
   for (const width of [320,390,768,1024,1440]) {
     await page.setViewportSize({ width, height: 800 });
-    await next.focus();
+    await geometry(page);
     for (const world of [...real.slice(1), home]) {
-      await page.keyboard.press('Enter');
+      const target = page.getByRole('button', { name: world.title, exact: true });
+      if (await page.locator('.paging').isVisible()) {
+        await page.locator('.next').press('Enter');
+      } else {
+        await target.press('Enter');
+        await page.keyboard.press('Escape');
+        await expect(target).toBeFocused();
+      }
       await checkSelection(page, world);
       await geometry(page);
-      await expect(next).toBeFocused();
       expect(new URL(page.url()).searchParams.get('world')).toBe(world.slug);
     }
   }
   await expect(page.locator('.world:visible')).toHaveCount(real.length);
+  await expect(page.locator('.paging')).toBeHidden();
+  await expect(page.locator('.reset')).toBeVisible();
+  await page.locator('.reset').press('Enter');
+  await expect(page.locator('.reset')).toBeHidden();
+  await expect(page.locator(selected)).toBeFocused();
   for (const world of real) {
     await page.getByRole('button', { name: world.title, exact: true }).tap();
     await checkSelection(page, world);
@@ -190,11 +206,16 @@ for (const count of [6, 12]) test(count + ' synthetic worlds at all widths, wrap
     for (const width of [1440,1024,768,390,320]) {
       await page.setViewportSize({ width, height: 800 });
       await geometry(page);
-      await page.locator('.next').focus();
+      const paged = await page.locator('.paging').isVisible();
+      expect(paged).toBe(await page.locator('.world:visible').count() < count);
+      if (paged) await page.locator('.next').focus();
       for (const world of worlds) {
+        const target = paged ? page.locator('.next') : page.getByRole('button', { name: world.title, exact: true });
+        if (!paged) await target.focus();
         await page.keyboard.press('Enter');
+        if (!paged) await page.keyboard.press('Escape');
         await checkSelection(page, world);
-        await expect(page.locator('.next')).toBeFocused();
+        await expect(target).toBeFocused();
         await geometry(page);
       }
     }
@@ -205,7 +226,7 @@ for (const count of [6, 12]) test(count + ' synthetic worlds at all widths, wrap
     await page.locator('.reset').tap();
     await checkSelection(page, worlds.find(w => w.featured));
     await expect(page).toHaveURL(url);
-    await expect(page.locator('.reset')).toBeDisabled();
+    await expect(page.locator('.reset')).toBeHidden();
     await scan(page);
   });
 });
@@ -235,7 +256,10 @@ test('intentional selection, history, refresh and detail return', async ({ page 
     const before = await length();
     await page.keyboard.press('Space');
     await checkSelection(page, other);
+    await expect(page.locator('.selection')).toBeVisible();
+    await page.keyboard.press('Escape');
     await first.click();
+    await page.locator('.selection .dismiss').click();
     await expect(page).toHaveURL(url + '?tag=one&world=' + other.slug + '#main');
     expect(await length()).toBe(before + 1);
     await page.locator(selected).focus();
@@ -244,6 +268,8 @@ test('intentional selection, history, refresh and detail return', async ({ page 
     expect(await length()).toBe(before + 1);
     await page.reload();
     await checkSelection(page, other);
+    await expect(page.locator('.selection')).toBeHidden();
+    await page.locator(selected).click();
     await page.locator('.selection a').click();
     await expect(page).toHaveURL(url.slice(0, -1) + other.path);
     await page.goBack();
@@ -337,8 +363,9 @@ test('blocked, empty, malformed and failed enhancement retains usable static lin
     await expect(page.locator('.sky img')).toBeVisible();
     await expect(page.locator('.chart')).toHaveCount(0);
     if (mode === 'module') await scan(page);
-    await expect(page.locator('.worlds a').first()).toHaveAttribute('href', home.path);
+    await expect(page.locator('.work-title a').last()).toHaveAttribute('href', home.path);
     await page.locator('.hero .primary').click();
+    await page.locator('.work-head a').click();
     await expect(page).toHaveURL('/projects/');
   }
 });
@@ -354,7 +381,8 @@ test('enforced policy permits the real chart without third-party or eager downlo
   });
   await page.goto('/');
   await checkSelection(page, home);
-  await page.locator('.next').tap();
+  await page.locator('.world').nth(1).tap();
+  await page.keyboard.press('Escape');
   await checkSelection(page, real[1]);
   await page.setViewportSize({ width: 320, height: 740 });
   await expect(page.locator('.reset')).toBeVisible();
@@ -389,6 +417,7 @@ test('foreground pixels change without moving controls, focus or identity', asyn
     ...Array.from(document.querySelectorAll('button, a, .creator'), el =>
       [el.outerHTML, el.getBoundingClientRect().toJSON()])
   ]);
+  await page.locator('.stage').hover({ position: { x: 7, y: 7 } });
   const before = await state();
   const canvas = page.locator('.sky canvas');
   await canvas.evaluate(c => { window.first = c.toDataURL(); });
@@ -396,6 +425,7 @@ test('foreground pixels change without moving controls, focus or identity', asyn
   expect(await state()).toEqual(before);
   await page.locator('.motion').tap();
   await page.locator('.world[aria-pressed=false]').first().click();
+  await page.locator('.selection .dismiss').tap();
   await expect(page.locator('.motion')).toHaveText('Resume motion');
   await stationaryPixels(page);
 });
@@ -404,7 +434,7 @@ test('seeded layers change in distinct regions and reuse planet textures', async
   await page.goto('/');
   await checkSelection(page, home);
   const result = await page.evaluate(async () => {
-    const { renderer } = await import('/observatory/render.mjs');
+    const { renderer, orbits, glint } = await import('/observatory/render.mjs');
     const layout = { width: 600, height: 400, star: { x: 300, y: 190 } };
     const worlds = [17, 41].map((seed, i) => {
       const x = i ? 498 : 102, y = i ? 240 : 108;
@@ -440,13 +470,330 @@ test('seeded layers change in distinct regions and reuse planet textures', async
       if (one > 36 && one < 41) counts.halo++;
       if (two > 36 && two < 41) counts.other++;
     }
+    const track = orbits(600,400)[3];
+    function light(pixels, time) {
+      const [dx, dy] = glint(track, time);
+      const i = (Math.floor(190 + dy) * 600 + Math.floor(300 + dx)) * 4;
+      return pixels[i + 1] * pixels[i + 3] / 255;
+    }
+    const travel = [light(a, 1500) - light(b, 1500), light(b, 4500) - light(a, 4500)];
     const same = pixels => a.every((v, i) => v === pixels[i]);
-    return { ...counts, repeat: same(frame(1500)), writes, seeded: same(create()(1500)) };
+    return { ...counts, travel, repeat: same(frame(1500)), writes, seeded: same(create()(1500)) };
   });
   expect(result).toMatchObject({ core: 0, other: 0, repeat: true, seeded: true, writes: 2 });
+  for (const change of result.travel) expect(change).toBeGreaterThan(100);
   expect(result.corona).toBeGreaterThan(1000);
   expect(result.sky).toBeGreaterThan(10);
   expect(result.sky).toBeLessThan(2000);
   expect(result.surface).toBeGreaterThan(20);
   expect(result.halo).toBeGreaterThan(100);
+});
+
+const years = ['1990s','2000s','2010s','2020s','Today'];
+const choose = (page, name) => page.locator('.years').getByRole('button', { name, exact: true });
+
+test('all eras keep labels, controls and dialogs accessible at real breakpoints', async ({ page }) => {
+  test.setTimeout(180000);
+  await instrument(page);
+  await page.goto('/?era=1990s');
+  for (const year of years) {
+    await choose(page, year).click();
+    await expect(page.locator('body')).toHaveAttribute('data-era', year);
+    await expect(page.locator('.years [aria-pressed=true]')).toHaveText(year);
+    await expect(page.locator('.invite')).toBeHidden();
+    if (year === 'Today') {
+      await expect(page.locator('.review a')).toHaveText(['Ambient motion · PR #15','Orbit lights · PR #16']);
+      for (const [i, pr] of [15,16].entries()) {
+        await expect(page.locator('.review a').nth(i)).toHaveAttribute('href',
+          'https://github.com/tborkholder/the-observatory/pull/' + pr);
+      }
+    } else await expect(page.locator('.review')).toBeHidden();
+    await expect(page.locator('.story')).toBeVisible();
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://theborkholder.com/');
+    for (const width of [320,390,768,829,1024,1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await geometry(page);
+      // Sample visibility and boxes together. ResizeObserver can repaginate
+      // the chart between a locator query and its subsequent evaluation.
+      const small = await page.locator('a, button, input').evaluateAll(items =>
+        items.filter(el => {
+          if (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return false;
+          const r = el.getBoundingClientRect();
+          return r.width < 44 || r.height < 44 || r.left < -1 || r.right > innerWidth + 1 ||
+            el.scrollWidth > el.clientWidth + 1;
+        }).map(el => el.textContent));
+      expect(small, year + ' at ' + width).toEqual([]);
+      await expect.poll(() => page.evaluate(() => {
+        const shown = [...document.querySelectorAll('.world')].filter(b => b.style.visibility === 'visible');
+        return document.querySelector('.paging').hidden === (shown.length === 3);
+      })).toBe(true);
+    }
+    await scan(page);
+    await page.locator(selected).focus();
+    await page.keyboard.press('Space');
+    const panel = page.locator('.selection');
+    await expect(panel).toHaveAccessibleName(home.title);
+    await expect(panel.locator('.dismiss')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(panel.locator('a')).toBeFocused();
+    await scan(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator(selected)).toBeFocused();
+    await page.locator('.dev').tap();
+    const inspector = page.locator('.inspector');
+    await expect(inspector).toBeVisible();
+    const canvas = await page.locator('canvas').evaluate(c => c.width + ' × ' + c.height);
+    await expect(inspector).toContainText(canvas);
+    await expect(inspector).toContainText('3 / 3');
+    await expect(inspector).toContainText('system reduction');
+    await scan(page);
+    await inspector.locator('.dismiss').tap();
+    await expect(page.locator('.dev')).toBeFocused();
+  }
+});
+
+test('era changes preserve selection, pause, hashes, history and professional routes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const world = real[1];
+  await page.goto('/?tag=one&world=' + world.slug + '#main');
+  await checkSelection(page, world);
+  await expect(page.locator('.selection')).toBeHidden();
+  await page.locator('.motion').click();
+  await page.locator('.machine').tap();
+  await expect(choose(page, '1990s')).toBeFocused();
+  const historySize = () => page.evaluate(() => history.length);
+  const count = await historySize();
+  await choose(page, '1990s').tap();
+  expect(await historySize()).toBe(count);
+  for (const year of [...years.slice(1), ...years]) {
+    await choose(page, year).tap();
+    await expect(page).toHaveURL('/?tag=one&world=' + world.slug + '&era=' + year + '#main');
+    await expect(page.locator('.motion')).toHaveText('Resume motion');
+    await checkSelection(page, world);
+  }
+  await stationaryPixels(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('.dev').click();
+  await expect(page.locator('.inspector')).toContainText('user pause, system reduction');
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('.motion')).toHaveText('Resume motion');
+  await page.locator('.exit').click();
+  await expect(page.locator('.machine')).toBeFocused();
+  await expect(page).toHaveURL('/?tag=one&world=' + world.slug + '#main');
+  await page.goBack();
+  await expect(choose(page, 'Today')).toHaveAttribute('aria-pressed','true');
+  await page.goForward();
+  await expect(page.locator('.timeline')).toBeHidden();
+  await page.goBack();
+  await page.reload();
+  await checkSelection(page, world);
+  await expect(page.locator('.story')).toBeVisible();
+  await page.locator(selected).tap();
+  await page.locator('.selection a').tap();
+  await expect(page).toHaveURL(world.path);
+  await expect(page.locator('.timeline')).toHaveCount(0);
+  await page.goBack();
+  await checkSelection(page, world);
+  await expect(page.locator('.selection')).toBeHidden();
+  await page.locator('.reset').click();
+  await expect(page).toHaveURL('/?tag=one&era=Today#main');
+});
+
+test('timeline rejects ambiguous input and command field only dispatches known actions', async ({ page }) => {
+  for (const value of ['today','1990s&era=1990s','%22%3E%3Cimg%3E','__proto__','%zz']) {
+    await page.goto('/?era=' + value);
+    await expect(page.locator('.machine')).toBeVisible();
+    await expect(page.locator('.timeline')).toBeHidden();
+  }
+  await page.locator('.invite button').click();
+  const input = page.locator('#command');
+  await input.fill(' HELP ');
+  await input.press('Enter');
+  await expect(page.locator('.feedback')).toContainText('résumé');
+  for (const value of ['//example.invalid','<img src=x>','javascript:1','help;dev']) {
+    await input.fill(value);
+    await page.locator('.run').tap();
+    await expect(page.locator('.feedback')).toHaveText('Unknown command. Type help for the list.');
+    await expect(page.locator('.terminal img')).toHaveCount(0);
+  }
+  await input.fill('dev');
+  await input.press('Enter');
+  await expect(page.locator('.inspector')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(input).toBeFocused();
+  await choose(page, '2000s').tap();
+  await expect(input).toBeHidden();
+  await page.locator('.hero .paper').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator(selected)).toBeFocused();
+  await choose(page, '1990s').tap();
+  await input.fill('exit');
+  await page.locator('.run').tap();
+  await expect(page.locator('.machine')).toBeFocused();
+  for (const [value, path] of [['projects','/projects/'],[' RÉSUMÉ ','/resume/'],['contact','/contact/'],['about','/about/']]) {
+    await page.goto('/?era=1990s');
+    await input.fill(value);
+    await input.press('Enter');
+    await expect(page).toHaveURL(path);
+  }
+});
+
+test('canvas loss leaves timeline, inspector and real work links independent', async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto('/?era=2020s');
+  await choose(page, '1990s').click();
+  await expect(page.locator('.sky img')).toBeVisible();
+  await expect(page.locator('.chart')).toHaveCount(0);
+  await page.locator('.static-dev').tap();
+  await expect(page.locator('.inspector')).toContainText('Static illustration');
+  await page.keyboard.press('Escape');
+  await page.locator('.work-title a').first().tap();
+  await expect(page).toHaveURL(real.at(-1).path);
+});
+
+test('unsupported dialogs leave ordinary HTML without dead buttons', async ({ page }) => {
+  await page.addInitScript(() => { HTMLDialogElement.prototype.showModal = undefined; });
+  await page.goto('/?era=1990s', { waitUntil: 'networkidle' });
+  await expect(page.locator('button:visible')).toHaveCount(0);
+  await expect(page.locator('.sky img')).toBeVisible();
+  await page.locator('.work-head a').click();
+  await expect(page).toHaveURL('/projects/');
+});
+
+test('repeated era changes share one scheduler and preserve an active world', async ({ page }) => {
+  await page.addInitScript(() => {
+    const next = window.requestAnimationFrame.bind(window);
+    const cancel = window.cancelAnimationFrame.bind(window);
+    const pending = new Set();
+    window.requestAnimationFrame = callback => {
+      const id = next(t => { pending.delete(id); callback(t); });
+      pending.add(id);
+      return id;
+    };
+    window.cancelAnimationFrame = id => { pending.delete(id); cancel(id); };
+    window.pending = () => pending.size;
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/?era=1990s');
+  await checkSelection(page, home);
+  const loops = () => page.evaluate(() => window.pending());
+  await expect.poll(loops).toBe(1);
+  await page.evaluate(() => {
+    for (let i = 0; i < 3; i++) for (const control of document.querySelectorAll('.years button')) control.click();
+  });
+  await expect.poll(loops).toBe(1);
+  await page.locator('.motion').click();
+  await expect.poll(loops).toBe(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await choose(page, '2010s').click();
+  await stationaryPixels(page);
+  await expect.poll(loops).toBe(0);
+  await checkSelection(page, home);
+});
+
+test('long fixture titles, paging and focus survive switches at phone width', async ({ page }) => {
+  await instrument(page);
+  await withCatalog(12, async (url, worlds) => {
+    const world = worlds.find(w => w.slug === 'synthetic-3');
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto(url + '?world=' + world.slug + '&era=1990s');
+    for (const year of years) {
+      await choose(page, year).tap();
+      await checkSelection(page, world);
+      await geometry(page);
+      await page.locator(selected).tap();
+      await expect(page.locator('.selection')).toHaveAccessibleName(world.title);
+      await page.keyboard.press('Escape');
+      await expect(page.locator(selected)).toBeFocused();
+    }
+  });
+});
+
+test('history dismisses the inspector before replacing its command trigger and snapshot', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.machine').click();
+  const input = page.locator('#command');
+  const dialog = page.locator('.inspector');
+  await input.fill('dev');
+  await input.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('pixelated');
+  await page.goBack();
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.machine')).toBeFocused();
+  await expect(page.locator('.machine')).toBeInViewport();
+  await page.locator('.dev').click();
+  await expect(dialog).toContainText('animation clock');
+  await expect(dialog).toContainText(await page.locator('canvas').evaluate(c => c.width + ' × ' + c.height));
+  await page.goForward();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.dev')).toBeFocused();
+  await expect(input).toBeVisible();
+  await choose(page, '2000s').click();
+  await page.locator(selected).click();
+  await expect(page.locator('.selection')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.selection')).toBeHidden();
+  await expect(page.locator(selected)).toBeFocused();
+  await input.fill('dev');
+  await input.press('Enter');
+  await page.goForward();
+  await expect(dialog).toBeHidden();
+  await expect(choose(page, '2000s')).toBeFocused();
+});
+
+test('a throttled history write does not tear down a working canvas', async ({ page }) => {
+  await page.goto('/');
+  await checkSelection(page, home);
+  await page.evaluate(() => {
+    history.pushState = () => { throw new DOMException('Too many calls', 'SecurityError'); };
+  });
+  await page.locator('.machine').click();
+  await expect(page.locator('.terminal')).toBeVisible();
+  await page.locator('.world').nth(1).click();
+  await checkSelection(page, real[1]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator(selected)).toBeFocused();
+  await page.evaluate(() => { delete history.pushState; });
+  await choose(page, 'Today').click();
+  await expect(page).toHaveURL('/?era=Today&world=' + real[1].slug);
+  await page.goBack();
+  await checkSelection(page, home);
+  await expect(page.locator('.machine')).toBeVisible();
+});
+
+test('era history, dialogs, lifecycle and resize retain one live chart', async ({ page }) => {
+  test.setTimeout(60000);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await instrument(page);
+  await page.goto('/?era=1990s');
+  await checkSelection(page, home);
+  await page.evaluate(() => { window.original = document.querySelector('canvas'); });
+  for (const [i, width] of [320,1440,390,829,768,1024].entries()) {
+    if (i === 1 || i === 4) await page.locator('.motion').click();
+    await choose(page, years[(i + 1) % 5]).click();
+    await page.locator('.dev').click();
+    await page.setViewportSize({ width, height: 844 });
+    await page.goBack();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await page.goForward();
+    await page.locator(selected).click();
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => {
+      dispatchEvent(new Event('pagehide'));
+      dispatchEvent(new Event('pageshow'));
+    });
+    await geometry(page);
+    expect(await page.locator('canvas').evaluate(c => c === window.original)).toBe(true);
+    await page.locator(selected).scrollIntoViewIfNeeded();
+    if (i >= 1 && i < 4) {
+      await expect(page.locator('.motion')).toHaveText('Resume motion');
+      await stationaryPixels(page);
+    } else {
+      const before = await page.evaluate(() => window.framesDrawn);
+      await expect.poll(() => page.evaluate(() => window.framesDrawn)).toBeGreaterThan(before + 2);
+    }
+  }
 });

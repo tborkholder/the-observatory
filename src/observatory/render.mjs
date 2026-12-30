@@ -4,6 +4,32 @@ const tau = Math.PI * 2;
 // Periods in milliseconds divide the scheduler's 120 s wrap.
 export const pulse = (time, period, phase = 0) => .5 + .5 * Math.sin(tau * (time / period + phase));
 
+// Each light uses the same rotated ellipse as its cached track.
+export function orbits(width, height) {
+  return [12, 15, 20, 24].map((seconds, i) => {
+    const tilt = -.38 + i * .065;
+    return { rx: width * (.23 + i * .077), ry: height * (.17 + i * .075),
+      tilt, cos: Math.cos(tilt), sin: Math.sin(tilt), phase: i * .31, period: seconds * 1000 };
+  });
+}
+
+export function glint(track, time) {
+  const angle = tau * (track.phase + time / track.period);
+  const u = track.rx * Math.cos(angle), v = track.ry * Math.sin(angle);
+  return [u * track.cos - v * track.sin, u * track.sin + v * track.cos];
+}
+
+function ring(ctx, x, y, r, front) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, r * 1.56, r * .34, -.38, front ? 0 : Math.PI, front ? Math.PI : tau);
+  ctx.strokeStyle = '#6bcddd66';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#bffaffdd';
+  ctx.stroke();
+}
+
 function random(seed) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -86,13 +112,16 @@ export function renderer(canvas) {
   halo.addColorStop(0, '#90f2ddcf');
   halo.addColorStop(.5, '#90f2dd66');
   halo.addColorStop(1, '#90f2dd00');
-  let sky, geometry, visible, corona;
+  let sky, geometry, visible, corona, tracks, look;
   const stars = [];
 
-  function prepare(layout, page, dpr) {
+  function prepare(layout, page, dpr, era) {
+    const pixel = era === '1990s';
     const { width, height, star } = layout;
-    const [w, h] = backing(width, height, dpr);
-    if (geometry === layout && visible === page && w === canvas.width && h === canvas.height) return;
+    const [w, h] = backing(width, height, pixel ? .55 : dpr);
+    if (look === era && geometry === layout && visible === page && w === canvas.width && h === canvas.height) return;
+    if (pixel !== (look === '1990s')) textures.clear();
+    look = era;
     geometry = layout;
     visible = page;
     canvas.width = w;
@@ -120,24 +149,21 @@ export function renderer(canvas) {
     corona.addColorStop(.45, '#ff862863');
     corona.addColorStop(.78, '#ff782014');
     corona.addColorStop(1, '#ff732000');
-    const tracks = new Set();
+    tracks = orbits(width, height);
     function orbit(rx, ry, tilt, color) {
       bg.beginPath();
       bg.ellipse(star.x, star.y, rx, ry, tilt, 0, tau);
       bg.strokeStyle = color;
       bg.stroke();
     }
-    orbit(width * .44, height * .37, -.18, '#7ea8dd38');
-    bg.setLineDash([2, 6]);
-    orbit(width * .26, height * .19, -.18, '#b0d7ff66');
-    bg.setLineDash([]);
+    for (const t of tracks) orbit(t.rx, t.ry, t.tilt, pixel ? '#61ffff88' :
+      era === '2020s' ? '#cdafff66' : '#90c9ff55');
     for (const p of page) {
       if (!textures.has(p.world.id)) textures.set(p.world.id, {
-        sphere: texture(canvas.cloneNode(), p.world.visual),
+        sphere: texture(canvas.cloneNode(), pixel ?
+          { ...p.world.visual, palette: ['#00194f','#0fe1ef','#f3ffff'] } : p.world.visual),
         bands: clouds(canvas.cloneNode(), p.world.visual.seed)
       });
-      if (!tracks.has(p.world.visual.orbitGroup)) orbit(p.rx, p.ry, 0, '#88c3f450');
-      tracks.add(p.world.visual.orbitGroup);
     }
     for (const id of textures.keys()) if (!page.some(p => p.world.id === id)) textures.delete(id);
     bg.translate(star.x, star.y);
@@ -156,8 +182,8 @@ export function renderer(canvas) {
     glow(bg, -4, -4, 28, ['#ffffff', '#fffed9aa', '#fff28400']);
   }
 
-  return function draw(layout, page, selected, dpr, time = 0) {
-    prepare(layout, page, dpr);
+  return function draw(layout, page, selected, dpr, time = 0, era = null) {
+    prepare(layout, page, dpr, era);
     const { width, height, star } = layout;
     ctx.clearRect(0, 0, width, height);
     ctx.drawImage(sky, 0, 0, width, height);
@@ -165,6 +191,18 @@ export function renderer(canvas) {
       ctx.globalAlpha = .16 + .74 * pulse(time, s.period, s.phase);
       disc(ctx, s.x, s.y, 3.5, '#89d8ff32');
       disc(ctx, s.x, s.y, 1.25, '#d4f5ff');
+    }
+    ctx.globalAlpha = 1;
+    for (const track of tracks) {
+      const [dx, dy] = glint(track, time);
+      if (Math.hypot(dx, dy) < 32) continue;
+      const x = star.x + dx, y = star.y + dy;
+      // Dim passes behind labels so the letters never pick up a bright flash.
+      ctx.globalAlpha = page.some(p => x > p.left && x < p.left + p.width &&
+        y > p.y + 35 && y < p.top + p.height) ? .12 : 1;
+      disc(ctx, x, y, 8, '#56d9ff22');
+      disc(ctx, x, y, 4, '#81ebff55');
+      disc(ctx, x, y, 2.2, '#edffff');
     }
     ctx.globalAlpha = .12 + .74 * pulse(time, 6000);
     disc(ctx, star.x, star.y, 113, corona);
@@ -186,6 +224,7 @@ export function renderer(canvas) {
         ctx.stroke();
       }
       const { sphere, bands } = textures.get(world.id);
+      if (world.visual.ring) ring(ctx, x, y, r, false);
       ctx.drawImage(sphere, x - r, y - r, r * 2, r * 2);
       ctx.save();
       ctx.beginPath();
@@ -195,6 +234,7 @@ export function renderer(canvas) {
       const offset = 64 * pulse(time, 20000, (world.visual.seed % 100) / 100);
       ctx.drawImage(bands, offset, 0, 160, 160, x - r, y - r, r * 2, r * 2);
       ctx.restore();
+      if (world.visual.ring) ring(ctx, x, y, r, true);
     }
   };
 }

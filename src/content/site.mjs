@@ -5,6 +5,8 @@ export const origin = 'https://theborkholder.com';
 const repo = 'https://github.com/tborkholder/the-observatory';
 export const destinations = {
   'Source on GitHub': repo,
+  'Ambient motion review': repo + '/pull/15',
+  'Orbit light review': repo + '/pull/16',
   'Architecture': repo + '/blob/main/docs/architecture/ARCHITECTURE.md',
   'Registry contract': repo + '/blob/main/docs/specifications/PROJECT_REGISTRY.md',
   'AI collaboration': repo + '/blob/main/AI_COLLABORATION.md',
