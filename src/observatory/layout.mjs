@@ -33,9 +33,28 @@ function place(worlds, sizes, width, height, star) {
   return placed;
 }
 
+// Try the editorial composition only when all three measured targets fit.
+function composition(worlds, sizes, width, height, star) {
+  if (worlds.length !== 3 || !worlds.every(w => w.visual.position)) return null;
+  const page = [];
+  for (const world of worlds) {
+    const size = sizes.get(world.id);
+    const [u, v] = world.visual.position;
+    const x = Math.max(size.width / 2 + 10, Math.min(width - size.width / 2 - 10, width * u));
+    const y = width < 500 ? (v < .4 ? 56 : star.top + star.height + marker + 12) : height * v;
+    const rect = { left: x - size.width / 2, top: y - marker, ...size };
+    if (rect.left < 9 || rect.top < 9 || rect.left + size.width > width - 9 ||
+        rect.top + size.height > height - 9 || !clear(rect, star) || page.some(p => !clear(rect, p))) return null;
+    page.push({ ...rect, x, y, world, radius: radius(world.visual.scale) });
+  }
+  return { width, height, star, pages: [page], capacity: 3 };
+}
+
 function fit(worlds, sizes, width, height) {
   const x = width / 2, y = height * .45;
   const star = { x, y, left: x - 52, top: y - 43, width: 104, height: 110 };
+  const composed = composition(worlds, sizes, width, height, star);
+  if (composed) return composed;
   const max = width >= 640 ? 6 : width >= 440 ? 4 : 2;
   for (let capacity = Math.min(worlds.length, max); capacity; capacity--) {
     const pages = [];

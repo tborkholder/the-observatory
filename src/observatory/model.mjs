@@ -53,3 +53,14 @@ export function transition(worlds, selected, url, action) {
   else next.searchParams.set('world', world.slug);
   return { id: target, url: next };
 }
+
+// Only the homepage projection receives these optional art directions.
+const styles = new Map([
+  ['customer-dashboard', { palette: ['#071827','#236c83','#a1fff3'], scale: 1.23, ring: true, position: [.74,.19] }],
+  ['galaxy-engine', { position: [.8,.64] }],
+  ['observatory', { palette: ['#39251c','#b47732','#f2c57d'], scale: .86, position: [.19,.62] }]
+]);
+
+export function present(worlds) {
+  return worlds.map(w => ({ ...w, visual: { ...w.visual, ...styles.get(w.id) } }));
+}

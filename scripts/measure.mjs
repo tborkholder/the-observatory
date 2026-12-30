@@ -32,7 +32,7 @@ try {
       observe('event', e => { if (e.interactionId) stats.interactions.push(e.duration); });
     });
     await page.goto('http://127.0.0.1:' + port + '/');
-    await page.locator('.selection').waitFor();
+    await page.locator('.world[aria-pressed=true]').waitFor();
     await page.waitForTimeout(1500);
     for (const selector of ['.next', '.next', '.previous', '.reset']) {
       await page.locator(selector).tap();

@@ -159,7 +159,7 @@ button[aria-disabled="true"] { color: #a2b1cc; border-color: var(--line); cursor
   text-shadow: 0 1px 3px var(--night), 0 0 6px var(--night);
 }
 .world[aria-pressed="true"] { color: var(--mint); text-decoration: underline; text-underline-offset: 3px }
-.chart-tools, .paging, .selection, .actions {
+.chart-tools, .paging {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -169,19 +169,33 @@ button[aria-disabled="true"] { color: #a2b1cc; border-color: var(--line); cursor
 .chart-tools, .paging { min-height: 44px; font-size: .8rem }
 .motion::before { content: 'Ⅱ'; margin-right: .55rem }
 .motion.resume::before { content: '▷' }
-.selection {
-  background: linear-gradient(110deg, #10233e, #0b162b);
-  border: 1px solid #395774;
-  border-radius: .9rem;
-  padding: var(--gap);
-  gap: var(--gap);
-  justify-content: space-between;
-  margin-bottom: clamp(3rem, 6vw, 5rem);
+dialog {
+  width: min(94vw,30rem); max-height: 86dvh; padding: clamp(1rem,4vw,2rem);
+  border: 1px solid var(--mint); background: var(--night); color: var(--body);
+  border-radius: 1rem; overscroll-behavior: contain; box-shadow: 0 20px 80px #0009;
 }
-.selection > div:first-child { flex: 1 1 26rem; min-width: 0 }
-.selection p, .selection h2 { margin: .55rem 0 0 }
-.actions { flex-direction: column; max-width: 100% }
+dialog::backdrop { background: #03091ada; backdrop-filter: blur(6px) }
+html:has(dialog[open]) { overflow: hidden }
+dialog h2 { margin-top: .6rem; font-size: 1.8rem }
+dialog h3 { font-size: 1rem }
+dialog .dismiss { float: right; margin: 0 0 .5rem .6rem }
+.inspector { width: min(94vw,38rem); font-size: .91rem }
+.inspector dl { display: grid; grid-template-columns: 43% 57%; font: .84rem/1.6 monospace }
+.inspector dd { margin: 0; color: var(--mint) }
 .announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.chart { position: relative }
+.chart-tools { margin-bottom: .2rem }
+.paging { display: inline-flex }
+.paging button, .reset { border-color: transparent; padding: .25rem; font-size: .76rem }
+.reset { margin-left: .75rem }
+.count { color: var(--mint) }
+@media (max-width: 31rem) {
+  .world { max-width: 43%; font-size: .76rem }
+  .stage { height: 454px }
+  .paging { gap: .3rem }
+  .reset { margin-left: .3rem }
+}
+
 /* Homepage and shared navigation */
 header { display: grid; grid-template-columns: auto 1fr auto; gap: 0 2vw; min-height: 90px; padding: .5rem 0 }
 header nav { justify-content: end }
@@ -331,4 +345,24 @@ main:has(.hero) { padding-block: clamp(1.6rem,4vw,3.4rem) }
   .professional section { display: grid; grid-template-columns: 1fr 2.3fr; column-gap: var(--gap) }
   .professional section > :not(h2) { grid-column: 2 }
   .professional section > :nth-child(2) { margin-top: 0 }
+}
+
+/* Keep the chart controls within reach without a second desktop toolbar. */
+.hero .label { max-width: none }
+@media (min-width: 64rem) {
+  .chart-tools { display: inline-flex; margin: 0 .6rem 0 0 }
+  .stage { height: 404px }
+  .chart-tools button { padding-inline: .7rem }
+  .hero { margin-bottom: 2.1rem }
+  .work-row { padding-block: 2rem }
+}
+@media (max-width: 50rem) {
+  .art { container-type: normal }
+  .art img { max-height: 285px }
+  .editor { font-size: 13px; gap: 8px; padding: 12px }
+  .editor div { padding-bottom: 8px }
+  .editor aside { font-size: 16px }
+  .editor i { height: 32px }
+  .diagram { font-size: 15px }
+  .diagram b, .diagram span { padding: 10px }
 }

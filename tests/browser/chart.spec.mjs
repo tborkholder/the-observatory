@@ -81,7 +81,7 @@ test('real home, focus, touch, reduced motion, canonical return and axe', async 
   await instrument(page);
   await page.goto('/');
   await checkSelection(page, home);
-  await expect(page.locator('.summary')).toHaveText(home.summary);
+  await expect(page.locator('.summary')).toHaveText(await page.locator('[data-world="observatory"] .outcome').textContent());
   await expect(page.locator('.selection .role')).toContainText(home.role);
   await expect(page.locator('.stationary')).toBeVisible();
   await expect(page.locator('.motion')).toBeHidden();
@@ -95,7 +95,10 @@ test('real home, focus, touch, reduced motion, canonical return and axe', async 
   await expect(page.locator(selected)).toHaveCSS('outline-width', '3px');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/');
+  await expect(page.locator('.selection')).toBeVisible();
   await scan(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator(selected)).toBeFocused();
   for (const width of [1440,1024,768,390,320]) {
     await page.setViewportSize({ width, height: 800 });
     await geometry(page);
@@ -237,7 +240,10 @@ test('intentional selection, history, refresh and detail return', async ({ page 
     const before = await length();
     await page.keyboard.press('Space');
     await checkSelection(page, other);
+    await expect(page.locator('.selection')).toBeVisible();
+    await page.keyboard.press('Escape');
     await first.click();
+    await page.locator('.selection .dismiss').click();
     await expect(page).toHaveURL(url + '?tag=one&world=' + other.slug + '#main');
     expect(await length()).toBe(before + 1);
     await page.locator(selected).focus();
@@ -246,6 +252,8 @@ test('intentional selection, history, refresh and detail return', async ({ page 
     expect(await length()).toBe(before + 1);
     await page.reload();
     await checkSelection(page, other);
+    await expect(page.locator('.selection')).toBeHidden();
+    await page.locator(selected).click();
     await page.locator('.selection a').click();
     await expect(page).toHaveURL(url.slice(0, -1) + other.path);
     await page.goBack();
@@ -392,6 +400,7 @@ test('foreground pixels change without moving controls, focus or identity', asyn
     ...Array.from(document.querySelectorAll('button, a, .creator'), el =>
       [el.outerHTML, el.getBoundingClientRect().toJSON()])
   ]);
+  await page.locator('.stage').hover({ position: { x: 7, y: 7 } });
   const before = await state();
   const canvas = page.locator('.sky canvas');
   await canvas.evaluate(c => { window.first = c.toDataURL(); });
@@ -399,6 +408,7 @@ test('foreground pixels change without moving controls, focus or identity', asyn
   expect(await state()).toEqual(before);
   await page.locator('.motion').tap();
   await page.locator('.world[aria-pressed=false]').first().click();
+  await page.locator('.selection .dismiss').tap();
   await expect(page.locator('.motion')).toHaveText('Resume motion');
   await stationaryPixels(page);
 });
@@ -407,7 +417,7 @@ test('seeded layers change in distinct regions and reuse planet textures', async
   await page.goto('/');
   await checkSelection(page, home);
   const result = await page.evaluate(async () => {
-    const { renderer } = await import('/observatory/render.mjs');
+    const { renderer, orbits, glint } = await import('/observatory/render.mjs');
     const layout = { width: 600, height: 400, star: { x: 300, y: 190 } };
     const worlds = [17, 41].map((seed, i) => {
       const x = i ? 498 : 102, y = i ? 240 : 108;
@@ -443,10 +453,18 @@ test('seeded layers change in distinct regions and reuse planet textures', async
       if (one > 36 && one < 41) counts.halo++;
       if (two > 36 && two < 41) counts.other++;
     }
+    const track = orbits(600,400)[3];
+    function light(pixels, time) {
+      const [dx, dy] = glint(track, time);
+      const i = (Math.floor(190 + dy) * 600 + Math.floor(300 + dx)) * 4;
+      return pixels[i + 1] * pixels[i + 3] / 255;
+    }
+    const travel = [light(a, 1500) - light(b, 1500), light(b, 4500) - light(a, 4500)];
     const same = pixels => a.every((v, i) => v === pixels[i]);
-    return { ...counts, repeat: same(frame(1500)), writes, seeded: same(create()(1500)) };
+    return { ...counts, travel, repeat: same(frame(1500)), writes, seeded: same(create()(1500)) };
   });
   expect(result).toMatchObject({ core: 0, other: 0, repeat: true, seeded: true, writes: 2 });
+  for (const change of result.travel) expect(change).toBeGreaterThan(100);
   expect(result.corona).toBeGreaterThan(1000);
   expect(result.sky).toBeGreaterThan(10);
   expect(result.sky).toBeLessThan(2000);

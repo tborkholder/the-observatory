@@ -50,9 +50,9 @@ ${path === '/' ? '<script type="module" src="/observatory/entry.mjs"></script>' 
 <a tabindex="0" class="skip" href="#main">Skip to content</a>
 <header><a tabindex="0" class="brand" href="/"><span aria-hidden="true">✦</span> <span>The Observatory</span></a>
 <nav aria-label="Main">${navigation}</nav>
-${path === '/' ? `<button class="machine" hidden>${clock}Time Machine</button>` : '<a class="machine" href="/resume/">Résumé</a>'}</header>
+${path === '/' ? `<button class="machine" hidden>${clock}Time Machine</button>` : '<a tabindex="0" class="machine" href="/resume/">Résumé</a>'}</header>
 <main id="main" tabindex="-1">${body}</main>
-<footer><span>© Travis Borkholder</span><a href="/contact/">Contact</a><a tabindex="0" href="/behind-the-build/"${path === '/behind-the-build/' ? ' aria-current="page"' : ''}>Behind the Build</a></footer>
+<footer><span>© Travis Borkholder</span><a tabindex="0" href="/contact/">Contact</a><a tabindex="0" href="/behind-the-build/"${path === '/behind-the-build/' ? ' aria-current="page"' : ''}>Behind the Build</a></footer>
 </body>
 </html>`;
 }
@@ -94,7 +94,7 @@ function work(projects, studies) {
       <h3>${link(path, p.title)}</h3><p class="role">${escape(p.role)}</p></div>
       <div class="art ${art}-art" aria-hidden="true">${illustration(art, p)}</div>
       <div class="work-copy"><p>${escape(lead)}</p><p class="outcome">${escape(outcome)}</p>
-      <a href="${path}" aria-label="Read case study for ${escape(p.title)}">Read case study →</a></div>
+      <a tabindex="0" href="${path}" aria-label="Read case study for ${escape(p.title)}">Read case study →</a></div>
     </article>`;
   }).join('') || '<p>No featured worlds yet.</p>';
 }
@@ -201,6 +201,16 @@ export function render(projects, studies) {
     <p>I build reusable tools and interactive applications with JavaScript, Python and Django. I use AI to explore solutions, then test them against real problems.</p>
     <div class="links"><a tabindex="0" class="primary" href="#work">Explore projects <span aria-hidden="true">↓</span></a><a tabindex="0" class="paper" href="/resume/"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 1h9l5 5v13H2zM10 1v6h6M5 11h8M5 15h6"/></svg>Résumé</a></div></div>
     <div class="sky"><img src="/planet.svg" width="600" height="480" alt=""></div></section>
+    <dialog class="inspector" aria-labelledby="dev-heading">
+      <button class="dismiss" autofocus>Close</button>
+      <span class="label">Dev layer</span>
+      <h2 id="dev-heading">Under the hood</h2>
+      <p class="tech"></p>
+      <p>The build validates one project registry and generates HTML case studies plus a smaller scene file. Canvas paints the sky. Native buttons keep keyboard focus and touch targets fixed.</p>
+      <h3>Snapshot on open</h3><dl></dl>
+      <div class="links"><a tabindex="0" href="https://github.com/tborkholder/the-observatory">Source on GitHub</a>
+      <a tabindex="0" href="/behind-the-build/">Behind the Build</a></div>
+    </dialog>
     <template id="explorer">
       <section class="chart" aria-label="Project star chart">
         <div class="stage">
@@ -210,31 +220,29 @@ export function render(projects, studies) {
         <div class="chart-tools">
           <button class="motion">Pause motion</button>
           <span class="stationary">Motion reduced by system</span>
-          <button class="reset">Reset selection</button>
+          <button class="dev" aria-haspopup="dialog">Dev layer</button>
         </div>
-      </section>
-      <section class="selection" id="selected-world" aria-label="Selected project">
-        <div>
-          <span class="label"></span>
-          <h2></h2>
-          <p class="summary"></p>
-          <p class="role"></p>
+        <div class="paging">
+          <button class="previous">Previous</button>
+          <span class="count"></span>
+          <button class="next">Next</button>
         </div>
-        <div class="actions">
-          <a tabindex="0" class="primary">View case study →</a>
-          <div class="paging">
-            <button class="previous">Previous</button>
-            <span class="count"></span>
-            <button class="next">Next</button>
-          </div>
-        </div>
+        <button class="reset">Reset selection</button>
         <span class="announcement" role="status"></span>
       </section>
+      <dialog class="selection" id="selected-world" aria-labelledby="project-heading">
+        <button class="dismiss" autofocus>Close</button>
+        <span class="label"></span>
+        <h2 id="project-heading"></h2>
+        <p class="summary"></p>
+        <p class="role"></p>
+        <a tabindex="0" class="primary">View case study →</a>
+      </dialog>
     </template>
-    <section id="work" tabindex="-1"><div class="work-head"><h2>Selected work</h2><a href="/projects/">All projects →</a></div>
+    <section id="work" tabindex="-1"><div class="work-head"><h2>Selected work</h2><a tabindex="0" href="/projects/">All projects →</a></div>
     ${work(projects, studies)}</section>
     <section class="invitations" aria-label="Explore the process">
-      <div><h2><a href="/ai-engineering/">How I work with AI →</a></h2>
+      <div><h2><a tabindex="0" href="/ai-engineering/">How I work with AI →</a></h2>
       <p>I set scope and architecture, validate the results and decide what to merge. ChatGPT helps plan and review. Codex implements changes and runs tests.</p></div>
       <div class="invite" hidden><h2><button>From FTP to AI →</button></h2>
       <p>Try five versions of this page and see how the tools I use have changed.</p></div>

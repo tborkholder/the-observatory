@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { projectScene, validateScene, initial, restore, transition } from '../src/observatory/model.mjs';
 import { layout, backing } from '../src/observatory/layout.mjs';
-import { pulse } from '../src/observatory/render.mjs';
+import { pulse, glint, orbits } from '../src/observatory/render.mjs';
 import { eligible, scheduler } from '../src/observatory/motion.mjs';
 import { synthetic } from './worlds.mjs';
 
@@ -147,4 +147,17 @@ test('clock advances only during eligible frames and resumes at the frozen phase
   tick(50040);
   tick(170010);
   assert.deepEqual(samples, [0, 50, 50, 90, 60]);
+});
+
+test('four orbit lights stay on their tracks and repeat without a seam', () => {
+  const tracks = orbits(600, 400);
+  assert.equal(tracks.length, 4);
+  for (const t of tracks) {
+    const [x, y] = glint(t, 0);
+    const [u, v] = glint(t, 1500);
+    const [a, b] = glint(t, 120000);
+    assert.ok(Math.hypot(x - a, y - b) < 1e-8);
+    assert.ok(Math.hypot(x - u, y - v) > 25);
+    assert.ok(Math.abs(((u*t.cos + v*t.sin)/t.rx)**2 + ((v*t.cos - u*t.sin)/t.ry)**2 - 1) < 1e-8);
+  }
 });

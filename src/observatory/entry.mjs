@@ -1,4 +1,4 @@
-import { validateScene, initial, restore, transition } from './model.mjs';
+import { validateScene, present, initial, restore, transition } from './model.mjs';
 import { layout, marker } from './layout.mjs';
 import { scheduler } from './motion.mjs';
 import { renderer } from './render.mjs';
@@ -11,8 +11,35 @@ async function load() {
   return validateScene(await response.json());
 }
 
+const inspector = document.querySelector('.inspector');
+const dialogs = typeof inspector.showModal === 'function';
+let snapshot = () => ({ Chart: 'Static illustration' });
+
+function inspect(trigger) {
+  const list = inspector.querySelector('dl');
+  list.replaceChildren();
+  const values = { Viewport: innerWidth + ' × ' + innerHeight,
+    'System motion': window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'Reduced' : 'No reduction detected',
+    ...snapshot() };
+  for (const [key, value] of Object.entries(values)) {
+    const term = document.createElement('dt'), description = document.createElement('dd');
+    term.textContent = key;
+    description.textContent = value;
+    list.append(term, description);
+  }
+  openPanel(inspector, trigger);
+}
+
+function openPanel(panel, trigger) {
+  trigger.focus({ preventScroll: true });
+  panel.showModal();
+  panel.scrollTop = 0;
+}
+
+if (dialogs) inspector.querySelector('.dismiss').addEventListener('click', () => inspector.close());
+
 function enhance(worlds) {
-  if (!worlds.length) return;
+  if (!worlds.length || !dialogs) return;
   const sky = document.querySelector('.sky');
   const fallback = sky.querySelector('img');
   const fragment = document.querySelector('#explorer').content.cloneNode(true);
@@ -26,7 +53,9 @@ function enhance(worlds) {
   const buttons = new Map();
   const observable = typeof IntersectionObserver === 'function';
   let sizeObserver, visibilityObserver, geometry, page, dpr, paused = false;
-  let elapsed = 0;
+  let elapsed = 0, onscreen = false, active = true;
+  const outcomes = new Map(Array.from(document.querySelectorAll('[data-world]'), row =>
+    [row.dataset.world, row.querySelector('.outcome').textContent]));
   let selected = restore(worlds, new URL(location.href));
 
   function fallbackMode() {
@@ -35,6 +64,8 @@ function enhance(worlds) {
     schedule({ ready: false });
     sizeObserver?.disconnect();
     visibilityObserver?.disconnect();
+    snapshot = () => ({ Chart: 'Static illustration' });
+    if (panel.open) panel.close();
     chart.remove();
     panel.remove();
     fallback.hidden = false;
@@ -51,7 +82,7 @@ function enhance(worlds) {
   }
   const schedule = scheduler(safe(time => {
     elapsed = time;
-    draw(geometry, page, selected, dpr, elapsed);
+    draw(geometry, page, selected, dpr, elapsed, document.body.dataset.era);
   }),
     fn => requestAnimationFrame(fn), id => cancelAnimationFrame(id));
 
@@ -85,18 +116,18 @@ function enhance(worlds) {
     panel.querySelector('.label').textContent = 'Selected · ' + world.category.replace('-', ' ') +
       ' · ' + world.status.replace('-', ' ');
     panel.querySelector('h2').textContent = world.title;
-    panel.querySelector('.summary').textContent = world.summary;
+    panel.querySelector('.summary').textContent = outcomes.get(world.id) ?? world.summary;
     panel.querySelector('.role').textContent = 'Role · ' + world.role;
     panel.querySelector('a').href = world.path;
-    panel.querySelector('.count').textContent = (index + 1) + ' / ' + worlds.length;
+    chart.querySelector('.count').textContent = (index + 1) + ' / ' + worlds.length;
     const canReset = selected !== initial(worlds) || new URL(location.href).searchParams.has('world');
     reset.hidden = worlds.length === 1 && !canReset;
     reset.setAttribute('aria-disabled', String(!canReset));
-    if (announce) panel.querySelector('.announcement').textContent = 'Selected ' + world.title;
+    if (announce) chart.querySelector('.announcement').textContent = 'Selected ' + world.title;
     if ((focused === reset && reset.hidden) || (stage.contains(focused) && focused.style.visibility === 'hidden')) {
       buttons.get(selected).focus({ preventScroll: true });
     }
-    draw(geometry, page, selected, dpr, elapsed);
+    draw(geometry, page, selected, dpr, elapsed, document.body.dataset.era);
   }
 
   function select(action) {
@@ -124,10 +155,18 @@ function enhance(worlds) {
       button.setAttribute('aria-controls', 'selected-world');
       button.textContent = world.title;
       button.style.paddingTop = (marker * 2) + 'px';
-      listen(button, 'click', () => select({ id: world.id }));
+      button.setAttribute('aria-haspopup', 'dialog');
+      listen(button, 'click', () => {
+        select({ id: world.id });
+        openPanel(panel, button);
+      });
       buttons.set(world.id, button);
       stage.append(button);
     }
+    listen(find('.dismiss'), 'click', () => panel.close());
+    listen(find('.dev'), 'click', event => inspect(event.currentTarget));
+    listen(panel.querySelector('a'), 'click', () => panel.close());
+    listen(window, 'erachange', resize);
     find('.paging').hidden = worlds.length === 1;
     listen(previous, 'click', () => select({ step: -1 }));
     listen(next, 'click', () => select({ step: 1 }));
@@ -135,40 +174,51 @@ function enhance(worlds) {
     listen(pause, 'click', () => { paused = !paused; motion(); });
     listen(media, 'change', motion);
     listen(document, 'visibilitychange', () => schedule({ visible: !document.hidden }));
-    listen(window, 'pagehide', () => schedule({ active: false }));
+    listen(window, 'pagehide', () => { active = false; schedule({ active }); });
     listen(window, 'pageshow', () => {
       selected = restore(worlds, new URL(location.href));
-      schedule({ active: true, visible: !document.hidden });
+      active = true;
+      schedule({ active, visible: !document.hidden });
       motion();
       resize();
     });
     listen(window, 'popstate', () => {
+      if (panel.open) panel.close();
       selected = restore(worlds, new URL(location.href));
       update();
     });
     listen(window, 'resize', resize);
     listen(canvas, 'contextlost', fallbackMode);
     chart.classList.add('preparing');
-    panel.hidden = true;
     sky.append(chart);
     document.querySelector('.hero').after(panel);
     motion();
     resize();
     chart.classList.remove('preparing');
     fallback.hidden = true;
-    panel.hidden = false;
     if (typeof ResizeObserver === 'function') {
       sizeObserver = new ResizeObserver(safe(resize));
       sizeObserver.observe(stage);
       for (const button of buttons.values()) sizeObserver.observe(button);
     }
     if (observable) {
-      visibilityObserver = new IntersectionObserver(safe(entries => schedule({ onscreen: entries.at(-1).isIntersecting })));
+      visibilityObserver = new IntersectionObserver(safe(entries => {
+        onscreen = entries.at(-1).isIntersecting;
+        schedule({ onscreen });
+      }));
       visibilityObserver.observe(stage);
     }
+    snapshot = () => {
+      const reasons = [paused && 'user pause', media.matches && 'system reduction',
+        !observable && 'no visibility observer', observable && !onscreen && 'offscreen',
+        (!active || document.hidden) && 'inactive page'].filter(Boolean);
+      return { 'Canvas pixels': canvas.width + ' × ' + canvas.height,
+        'Visible / total worlds': page.length + ' / ' + worlds.length,
+        Motion: reasons.length ? 'Still · ' + reasons.join(', ') : 'Running · 30 fps cap' };
+    };
     schedule({ active: true, visible: !document.hidden, ready: true });
   })();
 }
 
 // Blocked data, bad schemas and unsupported APIs leave the independent HTML in place.
-load().then(enhance).catch(() => {});
+load().then(present).then(enhance).catch(() => {});
