@@ -471,3 +471,210 @@ test('seeded layers change in distinct regions and reuse planet textures', async
   expect(result.surface).toBeGreaterThan(20);
   expect(result.halo).toBeGreaterThan(100);
 });
+
+const years = ['1990s','2000s','2010s','2020s','Today'];
+const choose = (page, name) => page.locator('.years').getByRole('button', { name, exact: true });
+
+test('all eras keep labels, controls and dialogs accessible at real breakpoints', async ({ page }) => {
+  test.setTimeout(180000);
+  await instrument(page);
+  await page.goto('/?era=1990s');
+  for (const year of years) {
+    await choose(page, year).click();
+    await expect(page.locator('body')).toHaveAttribute('data-era', year);
+    await expect(page.locator('.years [aria-pressed=true]')).toHaveText(year);
+    await expect(page.locator('.invite')).toBeHidden();
+    await expect(page.locator('.story')).toBeVisible();
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://theborkholder.com/');
+    for (const width of [320,390,768,829,1024,1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      await geometry(page);
+      const small = await page.locator('a:visible, button:visible, input:visible').evaluateAll(items =>
+        items.filter(el => {
+          const r = el.getBoundingClientRect();
+          return r.width < 44 || r.height < 44 || r.left < -1 || r.right > innerWidth + 1 ||
+            el.scrollWidth > el.clientWidth + 1;
+        }).map(el => el.textContent));
+      expect(small, year + ' at ' + width).toEqual([]);
+    }
+    await scan(page);
+    await page.locator(selected).focus();
+    await page.keyboard.press('Space');
+    const panel = page.locator('.selection');
+    await expect(panel).toHaveAccessibleName(home.title);
+    await expect(panel.locator('.dismiss')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(panel.locator('a')).toBeFocused();
+    await scan(page);
+    await page.keyboard.press('Escape');
+    await expect(page.locator(selected)).toBeFocused();
+    await page.locator('.dev').tap();
+    const inspector = page.locator('.inspector');
+    await expect(inspector).toBeVisible();
+    const canvas = await page.locator('canvas').evaluate(c => c.width + ' × ' + c.height);
+    await expect(inspector).toContainText(canvas);
+    await expect(inspector).toContainText('3 / 3');
+    await expect(inspector).toContainText('system reduction');
+    await scan(page);
+    await inspector.locator('.dismiss').tap();
+    await expect(page.locator('.dev')).toBeFocused();
+  }
+});
+
+test('era changes preserve selection, pause, hashes, history and professional routes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const world = real[1];
+  await page.goto('/?tag=one&world=' + world.slug + '#main');
+  await checkSelection(page, world);
+  await expect(page.locator('.selection')).toBeHidden();
+  await page.locator('.motion').click();
+  await page.locator('.machine').tap();
+  await expect(choose(page, '1990s')).toBeFocused();
+  const historySize = () => page.evaluate(() => history.length);
+  const count = await historySize();
+  await choose(page, '1990s').tap();
+  expect(await historySize()).toBe(count);
+  for (const year of [...years.slice(1), ...years]) {
+    await choose(page, year).tap();
+    await expect(page).toHaveURL('/?tag=one&world=' + world.slug + '&era=' + year + '#main');
+    await expect(page.locator('.motion')).toHaveText('Resume motion');
+    await checkSelection(page, world);
+  }
+  await stationaryPixels(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('.dev').click();
+  await expect(page.locator('.inspector')).toContainText('user pause, system reduction');
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('.motion')).toHaveText('Resume motion');
+  await page.locator('.exit').click();
+  await expect(page.locator('.machine')).toBeFocused();
+  await expect(page).toHaveURL('/?tag=one&world=' + world.slug + '#main');
+  await page.goBack();
+  await expect(choose(page, 'Today')).toHaveAttribute('aria-pressed','true');
+  await page.goForward();
+  await expect(page.locator('.timeline')).toBeHidden();
+  await page.goBack();
+  await page.reload();
+  await checkSelection(page, world);
+  await expect(page.locator('.story')).toBeVisible();
+  await page.locator(selected).tap();
+  await page.locator('.selection a').tap();
+  await expect(page).toHaveURL(world.path);
+  await expect(page.locator('.timeline')).toHaveCount(0);
+  await page.goBack();
+  await checkSelection(page, world);
+  await expect(page.locator('.selection')).toBeHidden();
+  await page.locator('.reset').click();
+  await expect(page).toHaveURL('/?tag=one&era=Today#main');
+});
+
+test('timeline rejects ambiguous input and command field only dispatches known actions', async ({ page }) => {
+  for (const value of ['today','1990s&era=1990s','%22%3E%3Cimg%3E','__proto__','%zz']) {
+    await page.goto('/?era=' + value);
+    await expect(page.locator('.machine')).toBeVisible();
+    await expect(page.locator('.timeline')).toBeHidden();
+  }
+  await page.locator('.invite button').click();
+  const input = page.locator('#command');
+  await input.fill(' HELP ');
+  await input.press('Enter');
+  await expect(page.locator('.feedback')).toContainText('résumé');
+  for (const value of ['//example.invalid','<img src=x>','javascript:1','help;dev']) {
+    await input.fill(value);
+    await page.locator('.run').tap();
+    await expect(page.locator('.feedback')).toHaveText('Unknown command. Type help for the list.');
+    await expect(page.locator('.terminal img')).toHaveCount(0);
+  }
+  await input.fill('dev');
+  await input.press('Enter');
+  await expect(page.locator('.inspector')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(input).toBeFocused();
+  await choose(page, '2000s').tap();
+  await expect(input).toBeHidden();
+  await page.locator('.hero .paper').focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator(selected)).toBeFocused();
+  await choose(page, '1990s').tap();
+  await input.fill('exit');
+  await page.locator('.run').tap();
+  await expect(page.locator('.machine')).toBeFocused();
+  for (const [value, path] of [['projects','/projects/'],[' RÉSUMÉ ','/resume/'],['contact','/contact/'],['about','/about/']]) {
+    await page.goto('/?era=1990s');
+    await input.fill(value);
+    await input.press('Enter');
+    await expect(page).toHaveURL(path);
+  }
+});
+
+test('canvas loss leaves timeline, inspector and real work links independent', async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto('/?era=2020s');
+  await choose(page, '1990s').click();
+  await expect(page.locator('.sky img')).toBeVisible();
+  await expect(page.locator('.chart')).toHaveCount(0);
+  await page.locator('.static-dev').tap();
+  await expect(page.locator('.inspector')).toContainText('Static illustration');
+  await page.keyboard.press('Escape');
+  await page.locator('.work-title a').first().tap();
+  await expect(page).toHaveURL(real.at(-1).path);
+});
+
+test('unsupported dialogs leave ordinary HTML without dead buttons', async ({ page }) => {
+  await page.addInitScript(() => { HTMLDialogElement.prototype.showModal = undefined; });
+  await page.goto('/?era=1990s', { waitUntil: 'networkidle' });
+  await expect(page.locator('button:visible')).toHaveCount(0);
+  await expect(page.locator('.sky img')).toBeVisible();
+  await page.locator('.work-head a').click();
+  await expect(page).toHaveURL('/projects/');
+});
+
+test('repeated era changes share one scheduler and preserve an active world', async ({ page }) => {
+  await page.addInitScript(() => {
+    const next = window.requestAnimationFrame.bind(window);
+    const cancel = window.cancelAnimationFrame.bind(window);
+    const pending = new Set();
+    window.requestAnimationFrame = callback => {
+      const id = next(t => { pending.delete(id); callback(t); });
+      pending.add(id);
+      return id;
+    };
+    window.cancelAnimationFrame = id => { pending.delete(id); cancel(id); };
+    window.pending = () => pending.size;
+  });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/?era=1990s');
+  await checkSelection(page, home);
+  const loops = () => page.evaluate(() => window.pending());
+  await expect.poll(loops).toBe(1);
+  await page.evaluate(() => {
+    for (let i = 0; i < 3; i++) for (const control of document.querySelectorAll('.years button')) control.click();
+  });
+  await expect.poll(loops).toBe(1);
+  await page.locator('.motion').click();
+  await expect.poll(loops).toBe(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await choose(page, '2010s').click();
+  await stationaryPixels(page);
+  await expect.poll(loops).toBe(0);
+  await checkSelection(page, home);
+});
+
+test('long fixture titles, paging and focus survive switches at phone width', async ({ page }) => {
+  await instrument(page);
+  await withCatalog(12, async (url, worlds) => {
+    const world = worlds.find(w => w.slug === 'synthetic-3');
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto(url + '?world=' + world.slug + '&era=1990s');
+    for (const year of years) {
+      await choose(page, year).tap();
+      await checkSelection(page, world);
+      await geometry(page);
+      await page.locator(selected).tap();
+      await expect(page.locator('.selection')).toHaveAccessibleName(world.title);
+      await page.keyboard.press('Escape');
+      await expect(page.locator(selected)).toBeFocused();
+    }
+  });
+});

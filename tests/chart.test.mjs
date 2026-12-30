@@ -1,3 +1,4 @@
+import { eraFrom, command } from '../src/observatory/time.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { projectScene, validateScene, initial, restore, transition } from '../src/observatory/model.mjs';
@@ -159,5 +160,23 @@ test('four orbit lights stay on their tracks and repeat without a seam', () => {
     assert.ok(Math.hypot(x - a, y - b) < 1e-8);
     assert.ok(Math.hypot(x - u, y - v) > 25);
     assert.ok(Math.abs(((u*t.cos + v*t.sin)/t.rx)**2 + ((v*t.cos - u*t.sin)/t.ry)**2 - 1) < 1e-8);
+  }
+});
+
+test('only a single exact supported era activates the timeline', () => {
+  const parse = query => eraFrom(new URL('https://example.org/?' + query));
+  for (const key of ['1990s','2000s','2010s','2020s','Today']) assert.equal(parse('era=' + key), key);
+  for (const value of ['','era=today','era=Today&era=Today','era=constructor','era=%zz','era=1990s%00']) {
+    assert.equal(parse(value), null);
+  }
+});
+
+test('prompt can only dispatch reviewed words', () => {
+  for (const word of ['resume','résumé','about','contact','projects']) {
+    assert.equal(command(' ' + word.toUpperCase() + ' '), '/' + (word === 'résumé' ? 'resume' : word) + '/');
+  }
+  for (const action of ['help','exit','dev']) assert.equal(command(action), action);
+  for (const text of ['constructor','__proto__','/contact/','//invalid','dev;exit','<img>','javascript:1']) {
+    assert.equal(command(text), null);
   }
 });

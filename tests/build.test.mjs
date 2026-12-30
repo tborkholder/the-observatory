@@ -175,7 +175,7 @@ test('invalid professional links and PDF sources cannot replace valid output', t
   const before = snapshot();
   const file = join(cwd, reviewedResume.sourcePath);
   const good = readFileSync(file);
-  assert.equal(Object.keys(before).length, 24);
+  assert.equal(Object.keys(before).length, 25);
   assert.deepEqual(before[reviewedResume.outputPath], good);
   const pageFile = join(cwd, 'src/content/professional.json');
   const original = readFileSync(pageFile);
@@ -223,7 +223,7 @@ test('pending approval excludes the asset from build and verification', t => {
   assert.deepEqual(snapshot(), before);
   rmSync(join(cwd, reviewedResume.sourcePath));
   build();
-  assert.equal(Object.keys(snapshot()).length, 23);
+  assert.equal(Object.keys(snapshot()).length, 24);
   assert.doesNotMatch(read('resume/index.html'), /download=|\.pdf/);
   assert.ok(read('resume/index.html').includes(pendingText));
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
@@ -231,7 +231,7 @@ test('pending approval excludes the asset from build and verification', t => {
     import { pack, verify, paths } from './scripts/artifact.mjs';
     const commit = 'b'.repeat(40);
     const hash = pack('dist', 'review', files, { commit });
-    if (paths.some(p => p.endsWith('.pdf')) || verify('review', commit, hash).size !== 23) process.exit(1);
+    if (paths.some(p => p.endsWith('.pdf')) || verify('review', commit, hash).size !== 24) process.exit(1);
   `], { cwd, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
 });

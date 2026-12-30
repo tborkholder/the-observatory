@@ -48,6 +48,10 @@ ${path === '/' ? '<script type="module" src="/observatory/entry.mjs"></script>' 
 </head>
 <body>
 <a tabindex="0" class="skip" href="#main">Skip to content</a>
+${path === '/' ? `<div class="timeline" role="group" aria-label="Time Machine" hidden>
+  <strong>${clock}Time Machine</strong><div class="years"></div>
+  <button class="exit" aria-label="Close Time Machine">×</button>
+</div>` : ''}
 <header><a tabindex="0" class="brand" href="/"><span aria-hidden="true">✦</span> <span>The Observatory</span></a>
 <nav aria-label="Main">${navigation}</nav>
 ${path === '/' ? `<button class="machine" hidden>${clock}Time Machine</button>` : '<a tabindex="0" class="machine" href="/resume/">Résumé</a>'}</header>
@@ -196,11 +200,20 @@ export function render(projects, studies) {
   }
   const focus = 'I’m Travis Borkholder, a software engineer and creator working at the intersection of software architecture and creative technology.';
   add('/', 'The Observatory', focus, `<section class="hero">
-    <div><p class="label">Travis Borkholder / Software Engineer</p>
+    <div><p class="welcome" hidden>Welcome to my homepage.</p><p class="label">Travis Borkholder / Software Engineer</p>
     <h1>I build systems.<br><em>And worlds.</em></h1>
     <p>I build reusable tools and interactive applications with JavaScript, Python and Django. I use AI to explore solutions, then test them against real problems.</p>
-    <div class="links"><a tabindex="0" class="primary" href="#work">Explore projects <span aria-hidden="true">↓</span></a><a tabindex="0" class="paper" href="/resume/"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 1h9l5 5v13H2zM10 1v6h6M5 11h8M5 15h6"/></svg>Résumé</a></div></div>
-    <div class="sky"><img src="/planet.svg" width="600" height="480" alt=""></div></section>
+    <div class="links"><a tabindex="0" class="primary" href="#work">Explore projects <span aria-hidden="true">↓</span></a><a tabindex="0" class="paper" href="/resume/"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 1h9l5 5v13H2zM10 1v6h6M5 11h8M5 15h6"/></svg>Résumé</a></div>
+    <div class="terminal" hidden>
+      <label for="command">Command</label> <span id="hint">Type help for commands</span>
+      <div><input id="command" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="hint"><button class="run">Run</button></div>
+      <span class="feedback" role="status"></span>
+    </div></div>
+    <div class="sky"><img src="/planet.svg" width="600" height="480" alt="">
+    <button class="static-dev" hidden aria-haspopup="dialog">Dev layer</button></div></section>
+    <section class="story" hidden><div><span class="label">Present-day interpretation</span><h2></h2></div>
+      <div><p class="memory"></p><a tabindex="0" class="review" href="https://github.com/tborkholder/the-observatory/pull/15">Review the motion changes →</a></div>
+    </section>
     <dialog class="inspector" aria-labelledby="dev-heading">
       <button class="dismiss" autofocus>Close</button>
       <span class="label">Dev layer</span>

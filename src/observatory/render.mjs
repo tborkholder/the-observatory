@@ -120,6 +120,7 @@ export function renderer(canvas) {
     const { width, height, star } = layout;
     const [w, h] = backing(width, height, pixel ? .55 : dpr);
     if (look === era && geometry === layout && visible === page && w === canvas.width && h === canvas.height) return;
+    if (pixel !== (look === '1990s')) textures.clear();
     look = era;
     geometry = layout;
     visible = page;
@@ -159,7 +160,8 @@ export function renderer(canvas) {
       era === '2020s' ? '#cdafff66' : '#90c9ff55');
     for (const p of page) {
       if (!textures.has(p.world.id)) textures.set(p.world.id, {
-        sphere: texture(canvas.cloneNode(), p.world.visual),
+        sphere: texture(canvas.cloneNode(), pixel ?
+          { ...p.world.visual, palette: ['#00194f','#0fe1ef','#f3ffff'] } : p.world.visual),
         bands: clouds(canvas.cloneNode(), p.world.visual.seed)
       });
     }
@@ -195,6 +197,9 @@ export function renderer(canvas) {
       const [dx, dy] = glint(track, time);
       if (Math.hypot(dx, dy) < 32) continue;
       const x = star.x + dx, y = star.y + dy;
+      // Dim passes behind labels so the letters never pick up a bright flash.
+      ctx.globalAlpha = page.some(p => x > p.left && x < p.left + p.width &&
+        y > p.y + 35 && y < p.top + p.height) ? .12 : 1;
       disc(ctx, x, y, 8, '#56d9ff22');
       disc(ctx, x, y, 4, '#81ebff55');
       disc(ctx, x, y, 2.2, '#edffff');

@@ -213,3 +213,14 @@ test.describe('brand touch', () => {
     }
   });
 });
+
+test('a direct era request without scripts retains all work and no dead controls', async ({ page }) => {
+  await page.goto('/?era=1990s');
+  await expect(page.locator('button:visible, input:visible, dialog:visible')).toHaveCount(0);
+  await expect(page.locator('.sky img')).toBeVisible();
+  const titles = page.locator('.work-title h3 a');
+  await expect(titles).toHaveText(['Customer Dashboard Platform','Galaxy Engine','The Observatory']);
+  await expect(page.locator('.work-row').first()).toContainText('approximate firsthand comparison');
+  await page.locator('.work-copy a').first().click();
+  await expect(page).toHaveURL('/projects/customer-dashboard/');
+});

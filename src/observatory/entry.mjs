@@ -1,4 +1,5 @@
 import { validateScene, present, initial, restore, transition } from './model.mjs';
+import { timeline } from './time.mjs';
 import { layout, marker } from './layout.mjs';
 import { scheduler } from './motion.mjs';
 import { renderer } from './render.mjs';
@@ -36,7 +37,13 @@ function openPanel(panel, trigger) {
   panel.scrollTop = 0;
 }
 
-if (dialogs) inspector.querySelector('.dismiss').addEventListener('click', () => inspector.close());
+const staticDev = document.querySelector('.static-dev');
+if (dialogs) {
+  inspector.querySelector('.dismiss').addEventListener('click', () => inspector.close());
+  staticDev.hidden = false;
+  staticDev.addEventListener('click', () => inspect(staticDev));
+  timeline(inspect);
+}
 
 function enhance(worlds) {
   if (!worlds.length || !dialogs) return;
@@ -68,7 +75,7 @@ function enhance(worlds) {
     if (panel.open) panel.close();
     chart.remove();
     panel.remove();
-    fallback.hidden = false;
+    staticDev.hidden = fallback.hidden = false;
     if (focused) document.querySelector('.hero .primary').focus({ preventScroll: true });
   }
   function safe(fn) {
@@ -195,7 +202,7 @@ function enhance(worlds) {
     motion();
     resize();
     chart.classList.remove('preparing');
-    fallback.hidden = true;
+    staticDev.hidden = fallback.hidden = true;
     if (typeof ResizeObserver === 'function') {
       sizeObserver = new ResizeObserver(safe(resize));
       sizeObserver.observe(stage);
