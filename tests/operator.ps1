@@ -40,7 +40,10 @@ function Test-Invocation([string] $Name, [bool] $Pass, [string[]] $Options, [str
     Write-Output "Passed $Name"
 }
 function Get-Inventory {
-    (Get-ChildItem -LiteralPath $base -Recurse -Force | ForEach-Object { "$($_.FullName) $($_.LastWriteTimeUtc.Ticks)" }) -join "`n"
+    (Get-ChildItem -LiteralPath $base -Recurse -Force | ForEach-Object {
+        if ($_.PSIsContainer) { $_.FullName }
+        else { "$($_.FullName) $($_.LastWriteTimeUtc.Ticks) $((Get-FileHash -LiteralPath $_.FullName).Hash)" }
+    }) -join "`n"
 }
 $before = Get-Inventory
 Test-Invocation 'default plan' $true @()

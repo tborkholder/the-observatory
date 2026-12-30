@@ -24,6 +24,10 @@ const caddy = (...args) => execFileSync('caddy', args, { env, encoding: 'utf8' }
 const version = caddy('version').trim();
 assert.match(version, /^v2\.11\.9 /);
 console.log(version, lab);
+function event(action, status) {
+  console.log('LAB ' + JSON.stringify({ action, status }));
+}
+event('linuxBytes', 'passed');
 
 async function serve(publicPolicy, run) {
   const probe = createServer();
@@ -54,10 +58,19 @@ async function serve(publicPolicy, run) {
       assert.equal(readlinkSync(current), release.target);
       await smoke(origin, validate(release), publicPolicy);
     };
-    const promote = (next, prior, probe = check) => begin(next, prior)(probe, async () => {
-      const response = await fetch(origin, { redirect: 'manual' });
-      assert.equal(response.status, 404);
-    });
+    const promote = async (next, prior, probe = check) => {
+      try {
+        await begin(next, prior)(probe, async () => {
+          const response = await fetch(origin, { redirect: 'manual' });
+          assert.equal(response.status, 404);
+        });
+        event('activation', 'passed');
+      } catch (error) {
+        event('activation', 'failed');
+        if (error instanceof AggregateError) event('recovery', 'failed');
+        throw error;
+      }
+    };
     await run(check, origin, promote);
   } finally {
     child.kill();
@@ -88,6 +101,7 @@ cpSync(prior, backup, { recursive: true });
 await serve(false, async (check, origin, promote) => {
   await assert.rejects(promote(b, null, () => smoke(origin, a.data)), error =>
     error.message.includes('withdrawal verified') && error.cause.message.includes('/robots.txt'));
+  event('withdrawal', 'passed');
   await promote(a, null);
   const css = join(incoming, 'dist/site.css');
   for (const change of [
@@ -108,11 +122,14 @@ await serve(false, async (check, origin, promote) => {
   await assert.rejects(promote(b, a, release => release === b ? smoke(origin, a.data) : check(release)),
     error => error.message.includes('rollback verified') && error.cause.message.includes('/robots.txt'));
   await check(a);
+  event('rollback', 'passed');
   await promote(b, a, check);
+  event('stage', 'passed');
   console.log('Withdrawal, A, rejected inputs, induced smoke failure, rollback A and B passed');
 });
 await serve(false, async (check, origin, promote) => {
   await check(b);
+  event('restart', 'passed');
   const broken = join(lab, 'broken-backup');
   cpSync(backup, broken, { recursive: true });
   writeFileSync(join(broken, 'dist/site.css'), 'changed');
@@ -120,7 +137,9 @@ await serve(false, async (check, origin, promote) => {
   await check(b);
   const restored = install(backup, priorId, priorHash, 'restored');
   await promote(restored, b, check);
+  event('backupRestore', 'passed');
   await promote(b, restored, check);
 });
 await serve(true, async check => check(b));
+event('publicPolicy', 'passed');
 console.log('Restart, backup restore and loopback production header policy passed');

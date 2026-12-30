@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -37,6 +38,18 @@ function matching(record) {
       git(checkout, 'rev-parse', '--abbrev-ref', 'HEAD') !== 'HEAD') throw Error('Use separate detached candidate');
   // Never select executable code from an operator-supplied revision outside reviewed main history.
   git(root, 'merge-base', '--is-ancestor', record.commit, 'HEAD');
+  // A clean status alone can hide assume-unchanged or skip-worktree files.
+  // Compare candidate code against the trusted tooling repository's Git objects.
+  const entries = git(root, 'ls-tree', '-r', record.commit, '--', 'scripts', 'src').split('\n');
+  for (const entry of entries) {
+    const [, blob, name] = /^100644 blob ([a-f0-9]{40})\t([a-zA-Z0-9_./-]+)$/.exec(entry) ?? [];
+    if (!name) throw Error('Unexpected checkout entry');
+    const path = join(checkout, name);
+    local(path);
+    const bytes = Buffer.from(readFileSync(path, 'utf8').replaceAll('\r\n', '\n'));
+    const id = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+    if (id !== blob) throw Error('Checkout files differ from reviewed revision');
+  }
   const workflow = '.github/workflows/ci.yml';
   if (git(root, 'rev-parse', record.commit + ':' + workflow) !== git(root, 'rev-parse', 'HEAD:' + workflow)) {
     throw Error('Workflow changed. Review before use.');
@@ -54,16 +67,33 @@ function linux(scratch, folder, r, tool) {
     return '/mnt/' + path[0].toLowerCase() + path.slice(2).replaceAll('\\', '/');
   };
   const input = readFileSync(join(root, 'scripts/lab.sh'), 'utf8').replaceAll('\r\n', '\n');
-  const output = execFileSync('wsl.exe', ['--distribution', 'Ubuntu-24.04', '--exec', '/bin/bash',
+  let output;
+  try {
+    output = execFileSync('wsl.exe', ['--distribution', 'Ubuntu-24.04', '--exec', '/bin/bash',
     '-s', '--', mounted(cache), mounted(tar), sha256(readFileSync(tar)), mounted(folder),
     r.commit, r.manifestSha256], { input, encoding: 'utf8', stdio: 'pipe', timeout: 180000 });
+  } catch (error) {
+    capture(error.stdout ?? '');
+    throw error;
+  }
+  capture(output);
   return output.trim().split('\n');
+}
+
+function capture(output) {
+  for (const line of output.split('\n').filter(value => value.startsWith('LAB '))) {
+    const { action, status } = JSON.parse(line.slice(4));
+    evidence.events.push({ action, status });
+    if (action === 'recovery') evidence.recovery = status;
+    if (action === 'backupRestore') evidence.recovery = 'passed';
+    if (action === 'publicPolicy') evidence.health = status;
+  }
 }
 
 const gates = ['operator log and digest review', 'human accessibility', 'provider and host security',
   'off-host restore', 'origin, DNS and TLS', 'owner approval and rollback window'];
 const evidence = { mode, started: new Date().toISOString(), gates, live: 'unavailable',
-  operator: 'unconfirmed', actions: Object.fromEntries(['tooling', 'inputs', 'checkout', 'github', 'archive', 'extraction',
+  operator: 'unconfirmed', events: [], actions: Object.fromEntries(['tooling', 'inputs', 'checkout', 'github', 'archive', 'extraction',
     'manifestAndBytes', 'lab'].map(key => [key, 'not run'])), health: 'not run', recovery: 'not run' };
 async function step(name, fn) {
   evidence.actions[name] = 'failed';
@@ -144,7 +174,10 @@ try {
   evidence.result = 'failed';
   console.error('Stopped at', failed, error.status != null ? 'child exit ' + error.status :
     error.code ?? (error instanceof SyntaxError ? 'invalid data' : error.message));
-  if (failed === 'lab') console.error('Recovery unconfirmed. Inspect lab failure and prior release before retry.');
+  if (failed === 'lab') {
+    if (evidence.events.length && evidence.health !== 'passed') evidence.health = 'incomplete';
+    console.error('Stop. Inspect the lab journal, pointer and prior digest. Do not retry or clear a stale lock.');
+  }
   process.exitCode = 1;
 } finally {
   if (directory) {
