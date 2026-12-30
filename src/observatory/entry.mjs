@@ -40,7 +40,6 @@ function openPanel(panel, trigger) {
 const staticDev = document.querySelector('.static-dev');
 if (dialogs) {
   inspector.querySelector('.dismiss').addEventListener('click', () => inspector.close());
-  staticDev.hidden = false;
   staticDev.addEventListener('click', () => inspect(staticDev));
   timeline(inspect);
 }
@@ -228,4 +227,6 @@ function enhance(worlds) {
 }
 
 // Blocked data, bad schemas and unsupported APIs leave the independent HTML in place.
-load().then(present).then(enhance).catch(() => {});
+load().then(present).then(enhance).catch(() => {}).finally(() => {
+  staticDev.hidden = !dialogs || !!document.querySelector('.chart');
+});
