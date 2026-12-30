@@ -1,8 +1,8 @@
 import { eraFrom, command } from '../src/observatory/time.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectScene, validateScene, initial, restore, transition } from '../src/observatory/model.mjs';
-import { layout, backing } from '../src/observatory/layout.mjs';
+import { projectScene, present, validateScene, initial, restore, transition } from '../src/observatory/model.mjs';
+import { layout, backing, artwork } from '../src/observatory/layout.mjs';
 import { pulse, glint, orbits } from '../src/observatory/render.mjs';
 import { eligible, scheduler } from '../src/observatory/motion.mjs';
 import { synthetic } from './worlds.mjs';
@@ -178,5 +178,18 @@ test('prompt can only dispatch reviewed words', () => {
   for (const action of ['help','exit','dev']) assert.equal(command(action), action);
   for (const text of ['constructor','__proto__','/contact/','//invalid','dev;exit','<img>','javascript:1']) {
     assert.equal(command(text), null);
+  }
+});
+
+test('spacious artwork grows within measured targets and scales down on phones', () => {
+  const world = { id: 'customer-dashboard', visual: { scale: 1.08 } };
+  const [styled] = present([world]);
+  const desktop = artwork(styled, 648);
+  const phone = artwork(styled, 350);
+  assert.ok(desktop.radius >= 32 * 1.35 && desktop.radius <= 32 * 1.5);
+  assert.ok(phone.radius < desktop.radius && phone.radius >= 32);
+  for (const art of [desktop, phone]) {
+    assert.ok(art.minWidth >= art.radius * 3.12);
+    assert.ok(art.marker >= art.radius + 9);
   }
 });

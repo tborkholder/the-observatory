@@ -1,6 +1,6 @@
 import { validateScene, present, initial, restore, transition } from './model.mjs';
 import { currentURL, eras, navigate, timeline } from './time.mjs';
-import { layout, marker } from './layout.mjs';
+import { layout, artwork } from './layout.mjs';
 import { scheduler } from './motion.mjs';
 import { renderer } from './render.mjs';
 
@@ -56,6 +56,7 @@ function enhance(worlds) {
   const find = selector => fragment.querySelector(selector);
   const chart = find('.chart'), stage = find('.stage'), panel = find('.selection');
   const canvas = find('canvas'), pause = find('.motion'), reduced = find('.stationary');
+  const paging = find('.paging');
   const reset = find('.reset'), previous = find('.previous'), next = find('.next');
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   const draw = renderer(canvas);
@@ -102,6 +103,12 @@ function enhance(worlds) {
   function resize() {
     stage.style.minHeight = '';
     const { width, height } = stage.getBoundingClientRect();
+    for (const world of worlds) {
+      const { marker, minWidth } = artwork(world, width);
+      const button = buttons.get(world.id);
+      button.style.paddingTop = (marker * 2) + 'px';
+      button.style.minWidth = minWidth + 'px';
+    }
     const sizes = new Map();
     for (const [id, button] of buttons) {
       const { width, height } = button.getBoundingClientRect();
@@ -134,10 +141,11 @@ function enhance(worlds) {
     panel.querySelector('a').href = world.path;
     chart.querySelector('.count').textContent = (index + 1) + ' / ' + worlds.length;
     const canReset = selected !== initial(worlds) || currentURL().searchParams.has('world');
-    reset.hidden = worlds.length === 1 && !canReset;
-    reset.setAttribute('aria-disabled', String(!canReset));
+    paging.hidden = geometry.pages.length === 1;
+    reset.hidden = !canReset;
     if (announce) chart.querySelector('.announcement').textContent = 'Selected ' + world.title;
-    if ((focused === reset && reset.hidden) || (stage.contains(focused) && focused.style.visibility === 'hidden')) {
+    if ((focused === reset && reset.hidden) || (paging.hidden && paging.contains(focused)) ||
+        (stage.contains(focused) && focused.style.visibility === 'hidden')) {
       buttons.get(selected).focus({ preventScroll: true });
     }
     draw(geometry, page, selected, dpr, elapsed, document.body.dataset.era);
@@ -167,7 +175,6 @@ function enhance(worlds) {
       button.className = 'world';
       button.setAttribute('aria-controls', 'selected-world');
       button.textContent = world.title;
-      button.style.paddingTop = (marker * 2) + 'px';
       button.setAttribute('aria-haspopup', 'dialog');
       listen(button, 'click', () => {
         select({ id: world.id });
@@ -180,7 +187,6 @@ function enhance(worlds) {
     listen(find('.dev'), 'click', event => inspect(event.currentTarget));
     listen(panel.querySelector('a'), 'click', () => panel.close());
     listen(window, 'erachange', resize);
-    find('.paging').hidden = worlds.length === 1;
     listen(previous, 'click', () => select({ step: -1 }));
     listen(next, 'click', () => select({ step: 1 }));
     listen(reset, 'click', () => select({ reset: true }));

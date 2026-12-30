@@ -212,7 +212,10 @@ export function render(projects, studies) {
     <div class="sky"><img src="/planet.svg" width="600" height="480" alt="">
     <button class="static-dev" hidden aria-haspopup="dialog">Dev layer</button></div></section>
     <section class="story" hidden><div><span class="label">Present-day interpretation</span><h2></h2></div>
-      <div><p class="memory"></p><a tabindex="0" class="review" href="https://github.com/tborkholder/the-observatory/pull/15">Review the motion changes →</a></div>
+      <div><p class="memory"></p><div class="review">
+        <a tabindex="0" href="https://github.com/tborkholder/the-observatory/pull/15">Ambient motion · PR #15</a>
+        <a tabindex="0" href="https://github.com/tborkholder/the-observatory/pull/16">Orbit lights · PR #16</a>
+      </div></div>
     </section>
     <dialog class="inspector" aria-labelledby="dev-heading">
       <button class="dismiss" autofocus>Close</button>

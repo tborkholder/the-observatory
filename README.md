@@ -57,7 +57,7 @@ The homepage opens in its standard presentation. Time Machine begins at `/?era=1
 
 On the homepage, open a world summary by click, tap, Enter or Space. **View case study** follows the canonical route. Try [the selected Observatory](http://127.0.0.1:4173/?world=the-observatory) or browse Projects without JavaScript.
 
-With one world, Previous and Next stay hidden. **Reset selection** appears whenever the URL contains a `world` parameter, even if the value is unknown or repeated. Reset removes all `world` parameters, preserves other parameters and the fragment, then disappears. Back and Forward restore the matching control state. With multiple worlds, Reset stays visible and is disabled when there is nothing to reset.
+Previous and Next appear only when worlds span multiple pages. **Reset selection** appears whenever the URL contains a `world` parameter, even if the value is unknown or repeated. Reset removes all `world` parameters, preserves other parameters and the fragment, then disappears. Back and Forward restore the matching control state.
 
 Add a public-safe record to [registry.json](src/content/registry.json) and a plain-text entry in [studies.json](src/content/studies.json) under the same immutable ID. Follow the [registry contract](docs/specifications/PROJECT_REGISTRY.md). The builder checks exact internal routes and reviewed external URLs in [site.mjs](src/content/site.mjs). Review rights, claims and destinations with the owner before publication. Use synthetic data only in isolated tests.
 

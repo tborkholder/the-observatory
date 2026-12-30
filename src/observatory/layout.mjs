@@ -1,5 +1,16 @@
 export const radius = scale => Math.max(17, Math.min(32, 26 * scale));
-export const marker = 42; // half of the transparent area above each label
+// Reserve space for the disc, fixed selection outline and any outer rings
+// before measuring wrapped titles. The solver then sees the actual hit areas.
+export function artwork(world, width) {
+  const base = radius(world.visual.scale);
+  const factor = world.visual.position ? Math.min(1.45, Math.max(1.08, width / 420)) : 1;
+  const r = base * factor;
+  return {
+    radius: r,
+    marker: Math.max(42, Math.ceil(r + 9)),
+    minWidth: Math.max(84, Math.ceil(r * (world.visual.ring ? 3.12 : 2) + 18))
+  };
+}
 
 function clear(a, b) {
   return a.left + a.width + 8 <= b.left || b.left + b.width + 8 <= a.left ||
@@ -9,6 +20,7 @@ function clear(a, b) {
 function place(worlds, sizes, width, height, star) {
   const placed = [];
   for (const world of worlds) {
+    const { marker, radius: r } = artwork(world, width);
     const size = sizes.get(world.id);
     const { orbitGroup, seed } = world.visual;
     const rx = (width - size.width) / 2 - 12;
@@ -24,7 +36,7 @@ function place(worlds, sizes, width, height, star) {
       const rect = { left: x - size.width / 2, top: y - marker, ...size };
       if (rect.left < 9 || rect.top < 9 || rect.left + size.width > width - 9 ||
           rect.top + size.height > height - 9 || !clear(rect, star) || placed.some(p => !clear(rect, p))) continue;
-      found = { ...rect, x, y, rx, ry, world, radius: radius(world.visual.scale) };
+      found = { ...rect, x, y, rx, ry, world, radius: r };
       break;
     }
     if (!found) return null;
@@ -39,13 +51,19 @@ function composition(worlds, sizes, width, height, star) {
   const page = [];
   for (const world of worlds) {
     const size = sizes.get(world.id);
+    const { marker, radius: r } = artwork(world, width);
     const [u, v] = world.visual.position;
-    const x = Math.max(size.width / 2 + 10, Math.min(width - size.width / 2 - 10, width * u));
-    const y = width < 500 ? (v < .4 ? 56 : star.top + star.height + marker + 12) : height * v;
+    // Near the desktop breakpoint, slide the right label just beyond
+    // the creator's box before giving up the single-page composition.
+    const edge = size.width / 2 + 10;
+    const compact = width < 480;
+    const preferred = !compact && u > .5 ? Math.max(width * u, star.x + 61 + size.width / 2) : width * u;
+    const x = Math.max(edge, Math.min(width - edge, preferred));
+    const y = compact ? (v < .4 ? marker + 9 : star.top + star.height + marker + 12) : height * v;
     const rect = { left: x - size.width / 2, top: y - marker, ...size };
     if (rect.left < 9 || rect.top < 9 || rect.left + size.width > width - 9 ||
         rect.top + size.height > height - 9 || !clear(rect, star) || page.some(p => !clear(rect, p))) return null;
-    page.push({ ...rect, x, y, world, radius: radius(world.visual.scale) });
+    page.push({ ...rect, x, y, world, radius: r });
   }
   return { width, height, star, pages: [page], capacity: 3 };
 }

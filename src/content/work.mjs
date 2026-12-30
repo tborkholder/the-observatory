@@ -2,7 +2,7 @@
 const features = new Map([
   ['customer-dashboard', {
     art: 'editor',
-    lead: 'Each new dashboard used to require a custom page. I built a reusable visual editor and a separate display runtime that reads the saved JSON configuration.',
+    lead: 'I built a reusable visual editor to replace custom dashboard pages. A separate runtime renders each dashboard from JSON.',
     outcome: p => p.evidence.find(item => item.basis === 'firsthand')?.claim
   }],
   ['galaxy-engine', {

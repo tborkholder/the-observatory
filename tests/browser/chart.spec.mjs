@@ -127,19 +127,30 @@ test('all published worlds retain selection, fit and open their canonical storie
   await instrument(page);
   await page.goto('/');
   await checkSelection(page, home);
-  const next = page.getByRole('button', { name: 'Next', exact: true });
+  await expect(page.locator('.reset')).toBeHidden();
   for (const width of [320,390,768,1024,1440]) {
     await page.setViewportSize({ width, height: 800 });
-    await next.focus();
+    await geometry(page);
     for (const world of [...real.slice(1), home]) {
-      await page.keyboard.press('Enter');
+      const target = page.getByRole('button', { name: world.title, exact: true });
+      if (await page.locator('.paging').isVisible()) {
+        await page.locator('.next').press('Enter');
+      } else {
+        await target.press('Enter');
+        await page.keyboard.press('Escape');
+        await expect(target).toBeFocused();
+      }
       await checkSelection(page, world);
       await geometry(page);
-      await expect(next).toBeFocused();
       expect(new URL(page.url()).searchParams.get('world')).toBe(world.slug);
     }
   }
   await expect(page.locator('.world:visible')).toHaveCount(real.length);
+  await expect(page.locator('.paging')).toBeHidden();
+  await expect(page.locator('.reset')).toBeVisible();
+  await page.locator('.reset').press('Enter');
+  await expect(page.locator('.reset')).toBeHidden();
+  await expect(page.locator(selected)).toBeFocused();
   for (const world of real) {
     await page.getByRole('button', { name: world.title, exact: true }).tap();
     await checkSelection(page, world);
@@ -195,11 +206,16 @@ for (const count of [6, 12]) test(count + ' synthetic worlds at all widths, wrap
     for (const width of [1440,1024,768,390,320]) {
       await page.setViewportSize({ width, height: 800 });
       await geometry(page);
-      await page.locator('.next').focus();
+      const paged = await page.locator('.paging').isVisible();
+      expect(paged).toBe(await page.locator('.world:visible').count() < count);
+      if (paged) await page.locator('.next').focus();
       for (const world of worlds) {
+        const target = paged ? page.locator('.next') : page.getByRole('button', { name: world.title, exact: true });
+        if (!paged) await target.focus();
         await page.keyboard.press('Enter');
+        if (!paged) await page.keyboard.press('Escape');
         await checkSelection(page, world);
-        await expect(page.locator('.next')).toBeFocused();
+        await expect(target).toBeFocused();
         await geometry(page);
       }
     }
@@ -210,7 +226,7 @@ for (const count of [6, 12]) test(count + ' synthetic worlds at all widths, wrap
     await page.locator('.reset').tap();
     await checkSelection(page, worlds.find(w => w.featured));
     await expect(page).toHaveURL(url);
-    await expect(page.locator('.reset')).toBeDisabled();
+    await expect(page.locator('.reset')).toBeHidden();
     await scan(page);
   });
 });
@@ -365,7 +381,8 @@ test('enforced policy permits the real chart without third-party or eager downlo
   });
   await page.goto('/');
   await checkSelection(page, home);
-  await page.locator('.next').tap();
+  await page.locator('.world').nth(1).tap();
+  await page.keyboard.press('Escape');
   await checkSelection(page, real[1]);
   await page.setViewportSize({ width: 320, height: 740 });
   await expect(page.locator('.reset')).toBeVisible();
@@ -484,18 +501,32 @@ test('all eras keep labels, controls and dialogs accessible at real breakpoints'
     await expect(page.locator('body')).toHaveAttribute('data-era', year);
     await expect(page.locator('.years [aria-pressed=true]')).toHaveText(year);
     await expect(page.locator('.invite')).toBeHidden();
+    if (year === 'Today') {
+      await expect(page.locator('.review a')).toHaveText(['Ambient motion · PR #15','Orbit lights · PR #16']);
+      for (const [i, pr] of [15,16].entries()) {
+        await expect(page.locator('.review a').nth(i)).toHaveAttribute('href',
+          'https://github.com/tborkholder/the-observatory/pull/' + pr);
+      }
+    } else await expect(page.locator('.review')).toBeHidden();
     await expect(page.locator('.story')).toBeVisible();
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://theborkholder.com/');
     for (const width of [320,390,768,829,1024,1440]) {
       await page.setViewportSize({ width, height: 844 });
       await geometry(page);
-      const small = await page.locator('a:visible, button:visible, input:visible').evaluateAll(items =>
+      // Sample visibility and boxes together. ResizeObserver can repaginate
+      // the chart between a locator query and its subsequent evaluation.
+      const small = await page.locator('a, button, input').evaluateAll(items =>
         items.filter(el => {
+          if (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return false;
           const r = el.getBoundingClientRect();
           return r.width < 44 || r.height < 44 || r.left < -1 || r.right > innerWidth + 1 ||
             el.scrollWidth > el.clientWidth + 1;
         }).map(el => el.textContent));
       expect(small, year + ' at ' + width).toEqual([]);
+      await expect.poll(() => page.evaluate(() => {
+        const shown = [...document.querySelectorAll('.world')].filter(b => b.style.visibility === 'visible');
+        return document.querySelector('.paging').hidden === (shown.length === 3);
+      })).toBe(true);
     }
     await scan(page);
     await page.locator(selected).focus();
