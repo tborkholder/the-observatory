@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "repository": "tborkholder/the-observatory",
+  "event": "push",
+  "ref": "refs/heads/main",
+  "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "run": "101",
+  "job": "102",
+  "artifactId": "103",
+  "name": "observatory-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "archiveSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "manifestSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "evidence": "https://github.com/tborkholder/the-observatory/actions/runs/101/job/102"
+}
