@@ -2,6 +2,8 @@
 
 **No authority to deploy.** A PR candidate is for review. Use the [preview guide](REVIEW_PREVIEW.md), [release design](../architecture/RELEASE_HARDENING.md) and [VPS baseline](VPS_RUNBOOK.md). A future launch requires a separate owner decision.
 
+Start with the [Windows operator guide](OPERATOR.md) for Plan, Verify and Rehearse. Use the [recovery checklist](RECOVERY.md) for the separate backup, first-install, update and DNS decisions. The installed website remains static.
+
 ## Identify and preserve the candidate
 
 1. Confirm the repository, event, workflow revision, base, head, actual checkout, successful steps, artifact ID, upload digest and manifest SHA-256 from the trusted Actions run. PR test merges differ from branch heads. After owner merge check the successful main run again and repeat verification and rehearsal on those bytes. Stop if provenance or any digest is missing or changed.
@@ -12,7 +14,7 @@
 
 Use an unprivileged disposable Linux account with Node 22.12+ and official Caddy 2.11.9 on PATH. The reviewed [Linux amd64 release](https://github.com/caddyserver/caddy/releases/tag/v2.11.9) tar.gz SHA-256 is `5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb`. Check the upstream digest before extraction. No Docker, service installation, certificates, host mounts or live server access required.
 
-From the reviewed checkout, supply the absolute extracted folder, independently verified full commit and manifest digest. For a development rehearsal only, substitute the output of `npm run review:pack` from a clean built checkout. Use a private temporary filesystem with Linux link semantics.
+From the reviewed checkout, supply the absolute extracted folder, independently verified full commit and manifest digest. For a development rehearsal only, substitute the output of `npm run review:pack` from a clean built checkout. Use a private native Linux filesystem with Linux link semantics. Supply a canonical absolute path, owned by the unprivileged lab user, with no linked or group/other writable inputs. Use the operator guide for the pinned tool archives.
 
 ```sh
 export TMPDIR="$(mktemp -d)"

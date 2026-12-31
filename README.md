@@ -10,7 +10,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 
 ## Project state
 
-**Task 0.4B — [homepage and Time Machine](docs/architecture/TIME_MACHINE.md) under review after merged 0.4A.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The [résumé page](http://127.0.0.1:4173/resume/) offers an approved PDF by native download. The site has not been deployed.
+**The [homepage and Time Machine](docs/architecture/TIME_MACHINE.md) merged in PR #16. [Task 1.0A](docs/tasks/TASK_1.0A_DEPLOYMENT_AND_RECOVERY.md) adds local deployment and recovery rehearsal for review.** The home chart uses Canvas 2D for visuals and native buttons for selection. Without the enhancement, the original SVG, project index, featured links and individual HTML case studies remain available. The [résumé page](http://127.0.0.1:4173/resume/) offers an approved PDF by native download. The site has not been deployed.
 
 - Intended production domain: https://theborkholder.com (deployment pending).
 - Professional profile: https://www.linkedin.com/in/travis-borkholder
@@ -28,6 +28,7 @@ The site is deliberately usable without its animated experience. A recruiter can
 - [Task 0.4 release-hardening specification](docs/tasks/TASK_0.4_RELEASE_HARDENING.md)
 - [Task 0.4A final visual refinements](docs/tasks/TASK_0.4A_FINAL_VISUAL_REFINEMENTS.md)
 - [Release hardening design](docs/architecture/RELEASE_HARDENING.md)
+- [Windows operator guide](docs/operations/OPERATOR.md) and [recovery checklist](docs/operations/RECOVERY.md)
 - [Isolated rehearsal and operator checklist](docs/operations/RELEASE.md)
 - [Review preview architecture](docs/architecture/REVIEW_PREVIEW.md)
 - [Content and evidence](docs/specifications/CONTENT_AND_EVIDENCE.md)

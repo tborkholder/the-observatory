@@ -1,5 +1,5 @@
 # Observatory development roadmap — v0.1
-**Status:** Milestones through 0.3 are accepted and merged. Task 0.4 release hardening merged and passed independent review. 0.4A merged. The 0.4B review and production gates remain open. No production launch claim.
+**Status:** Milestones through 0.3 are accepted and merged. Task 0.4 release hardening merged and passed independent review. 0.4A merged. 0.4B merged. Local 1.0A tooling is under review. Production gates remain open. No production launch claim.
 
 | Milestone | Deliverable | Observable acceptance gate |
 |---|---|---|
@@ -8,6 +8,7 @@
 | 0.2 Observatory star chart | Native Canvas chart and DOM-aligned world navigation, selection/fast travel and graceful fallbacks | Selected world and index use same ID/route; keyboard/touch; no overlap at required widths; reduced motion/offscreen pause; failure/no-JS still navigable. |
 | 0.3 Content and evidence | Reviewed initial case studies, AI engineering collection, downloadable public-safe résumé, verified contact, accurate project disclosure | Owner confirms résumé/contact/claims/assets; illustrative demos labeled, planned items distinguished; links verified; content rights reviewed. |
 | 0.4 Release hardening | Behind the Build, accessible site, performance/security checks, deploy candidate | CI and browser/keyboard/zoom/contrast tests; budget results; no secrets; backup, staging and rollback verified; owner launch decision. |
+| 1.0A Deployment and recovery | Local operator tooling and isolated recovery tests | Verify a specific main artifact, exercise failed and successful switches and compare all website bytes. |
 | 1.0 Production launch | Site released to theborkholder.com, exact source commit/release | Owner authorizes domain cutover; verify HTTPS and canonical URLs, links, download, mobile and rollback; document deployment and evidence. |
 | 1.x Expanded universe | AI Development Orchestrator and subsequent independent project demonstrations | Each project has public case study, evidence, own acceptance gates and release status. New worlds register without chart edits. |
 
@@ -42,7 +43,11 @@ The owner requested [Task 0.4A](../tasks/TASK_0.4A_FINAL_VISUAL_REFINEMENTS.md):
 
 ## 0.4B · From FTP to AI
 
-0.4A merged in PR #15. [0.4B](../tasks/TASK_0.4B_OBSERVATORY_TIME_MACHINE.md) refreshes the professional homepage, on-demand chart and optional Time Machine. Independent review, owner copy and visual acceptance and verified post-merge candidate precede any separate launch decision.
+0.4A merged in PR #15. [0.4B](../tasks/TASK_0.4B_OBSERVATORY_TIME_MACHINE.md) refreshes the professional homepage, on-demand chart and optional Time Machine. [PR #16](https://github.com/tborkholder/the-observatory/pull/16) merged. Independent verification and local main preflight passed.
+
+## 1.0A · Deployment and recovery
+
+[Task scope](../tasks/TASK_1.0A_DEPLOYMENT_AND_RECOVERY.md) and [operator guide](../operations/OPERATOR.md) cover disposable rehearsals only. Human usability review, actual off-host restore, host verification and owner launch decision remain open. Select and verify a fresh main artifact after merge.
 
 ## Later project sequence
 1. AI Development Orchestrator — independent application, use its workflow to manage subsequent projects where it actually improves engineering.
