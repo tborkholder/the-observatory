@@ -16,7 +16,7 @@ const [folder, commit, digest] = process.argv.slice(2);
 assert.equal(process.argv.length, 5);
 process.umask(0o077);
 const original = source(folder, commit, digest);
-const { lab, current, install, begin, validate } = laboratory();
+const { lab, current, install, begin, validate, state } = laboratory();
 const config = join(lab, 'preview.Caddyfile');
 const env = { PATH: process.env.PATH, HOME: lab, TMPDIR: lab, XDG_CONFIG_HOME: lab, XDG_DATA_HOME: lab,
   OBS_ROOT: join(current, 'dist') };
@@ -25,7 +25,7 @@ const version = caddy('version').trim();
 assert.match(version, /^v2\.11\.9 /);
 console.log(version, lab);
 function event(action, status) {
-  console.log('LAB ' + JSON.stringify({ action, status }));
+  console.log('LAB ' + JSON.stringify({ action, status, pointer: state() }));
 }
 event('linuxBytes', 'passed');
 
@@ -49,11 +49,16 @@ async function serve(publicPolicy, run) {
   const child = spawn('caddy', ['run', ...args], { env, stdio: ['ignore', 'ignore', 'inherit'] });
   const closed = once(child, 'close');
   try {
+    let listening = false;
     for (let n = 0; n < 100; n++) {
       if (child.exitCode !== null) throw Error('Caddy stopped');
-      if (await fetch(origin).catch(() => null)) break;
+      if (await fetch(origin, { redirect: 'manual', signal: AbortSignal.timeout(1000) }).catch(() => null)) {
+        listening = true;
+        break;
+      }
       await delay(50);
     }
+    if (!listening || child.exitCode !== null) throw Error('Lab listener unavailable');
     const check = async release => {
       assert.equal(readlinkSync(current), release.target);
       await smoke(origin, validate(release), publicPolicy);

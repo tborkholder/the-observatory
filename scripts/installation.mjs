@@ -1,5 +1,5 @@
 // No caller-supplied destination. All writes live under a new unprivileged Linux lab.
-import { chmodSync, cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readlinkSync,
+import { chmodSync, cpSync, readFileSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readlinkSync,
   renameSync, rmdirSync, statfsSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { verify } from './artifact.mjs';
@@ -63,7 +63,7 @@ export function laboratory() {
     freeze(join(target, 'dist'));
     chmodSync(join(target, 'manifest.json'), 0o400);
     chmodSync(target, 0o511);
-    const release = Object.freeze({ target, data, id, hash });
+    const release = Object.freeze({ target, data, id, hash, label });
     releases.add(release);
     validate(release);
     return release;
@@ -98,10 +98,16 @@ export function laboratory() {
     mkdirSync(lock, 0o700);
     const journal = join(lock, 'prior.json');
     const identity = release => release && { target: release.target, id: release.id, hash: release.hash };
-    writeFileSync(journal, JSON.stringify({ previous: identity(previous), next: identity(next) }),
-      { flag: 'wx', mode: 0o400 });
-    const finish = () => {
+    const saved = JSON.stringify({ previous: identity(previous), next: identity(next) });
+    writeFileSync(journal, saved, { flag: 'wx', mode: 0o400 });
+    const checkJournal = () => {
+      base();
       trusted(lock);
+      trusted(journal, true);
+      if (readFileSync(journal, 'utf8') !== saved) throw Error('Transaction record changed');
+    };
+    const finish = () => {
+      checkJournal();
       unlinkSync(journal);
       rmdirSync(lock);
     };
@@ -109,8 +115,7 @@ export function laboratory() {
     return async function activate(check, withdrawn) {
       if (started) throw Error('Spent transaction');
       started = true;
-      trusted(lock);
-      trusted(journal, true);
+      checkJournal();
       if (previous) validate(previous);
       select(next, previous);
       try {
@@ -118,6 +123,7 @@ export function laboratory() {
         await check(next, validate(next));
       } catch (cause) {
         try {
+          checkJournal();
           select(previous, next);
           pointer(previous);
           if (previous) await check(previous, validate(previous));
@@ -132,5 +138,17 @@ export function laboratory() {
       finish();
     };
   }
-  return { lab, current, install, begin, validate };
+  function state() {
+    try {
+      base();
+      if (!lstatSync(current, { throwIfNoEntry: false })) return 'withdrawn';
+      const release = [...releases].find(item => item.target === readlinkSync(current));
+      if (release) {
+        pointer(release);
+        return release.label;
+      }
+    } catch { /* An unreadable pointer must never be interpreted as withdrawal. */ }
+    return 'unknown';
+  }
+  return { lab, current, install, begin, validate, state };
 }

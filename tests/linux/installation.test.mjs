@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { chmodSync, readlinkSync, readFileSync, symlinkSync, unlinkSync } from 'node:fs';
+import { chmodSync, readlinkSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { active } from './fixture.mjs';
 
@@ -28,6 +28,18 @@ test('one transaction, prior checked before swap, no blind lock cleanup', async 
   chmodSync(join(a.target, 'dist'), 0o755);
   await assert.rejects(activate(() => assert.fail()), /Unsafe/);
   assert.equal(readlinkSync(current), a.target);
+  assert.throws(() => begin(b, a), /stale/);
+});
+
+test('a changed recovery journal stops the swap', async () => {
+  const { lab, begin, state, a, b } = await active();
+  const activate = begin(b, a);
+  const journal = join(lab, 'transaction/prior.json');
+  chmodSync(journal, 0o600);
+  writeFileSync(journal, '{}');
+  chmodSync(journal, 0o400);
+  await assert.rejects(activate(() => assert.fail()), /record changed/);
+  assert.equal(state(), 'a');
   assert.throws(() => begin(b, a), /stale/);
 });
 

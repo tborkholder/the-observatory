@@ -70,8 +70,8 @@ function linux(scratch, folder, r, tool) {
   let output;
   try {
     output = execFileSync('wsl.exe', ['--distribution', 'Ubuntu-24.04', '--exec', '/bin/bash',
-    '-s', '--', mounted(cache), mounted(tar), sha256(readFileSync(tar)), mounted(folder),
-    r.commit, r.manifestSha256], { input, encoding: 'utf8', stdio: 'pipe', timeout: 180000 });
+      '-s', '--', mounted(cache), mounted(tar), sha256(readFileSync(tar)), mounted(folder),
+      r.commit, r.manifestSha256], { input, encoding: 'utf8', stdio: 'pipe', timeout: 180000 });
   } catch (error) {
     capture(error.stdout ?? '');
     throw error;
@@ -82,8 +82,8 @@ function linux(scratch, folder, r, tool) {
 
 function capture(output) {
   for (const line of output.split('\n').filter(value => value.startsWith('LAB '))) {
-    const { action, status } = JSON.parse(line.slice(4));
-    evidence.events.push({ action, status });
+    const { action, status, pointer } = JSON.parse(line.slice(4));
+    evidence.events.push({ action, status, pointer });
     if (action === 'recovery') evidence.recovery = status;
     if (action === 'backupRestore') evidence.recovery = 'passed';
     if (action === 'publicPolicy') evidence.health = status;
@@ -164,6 +164,9 @@ let directory, scratch;
 try {
   if (mode !== 'plan') {
     local(tmpdir(), true);
+    for (let p = resolve(tmpdir()); dirname(p) !== p; p = dirname(p)) {
+      if (lstatSync(join(p, '.git'), { throwIfNoEntry: false })) throw Error('Keep temporary evidence outside Git');
+    }
     directory = mkdtempSync(join(tmpdir(), 'observatory-evidence-'));
     scratch = mkdtempSync(join(directory, 'work-'));
   }
@@ -175,6 +178,9 @@ try {
   console.error('Stopped at', failed, error.status != null ? 'child exit ' + error.status :
     error.code ?? (error instanceof SyntaxError ? 'invalid data' : error.message));
   if (failed === 'lab') {
+    const last = evidence.events.at(-1);
+    console.error('Last observed lab pointer:', last?.pointer ?? 'unknown');
+    if (last?.action === 'recovery') console.error('Rollback failed. Manual recovery required.');
     if (evidence.events.length && evidence.health !== 'passed') evidence.health = 'incomplete';
     console.error('Stop. Inspect the lab journal, pointer and prior digest. Do not retry or clear a stale lock.');
   }

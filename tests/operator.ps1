@@ -54,6 +54,21 @@ Test-Invocation 'destination refused' $false @('-Root',$base)
 $verify = @('-Mode','Verify','-Offline')
 Test-Invocation 'spaces and exclamation marks' $true $verify
 Test-Invocation 'repeat' $true $verify
+$data.commit = 'f' * 40
+$data.name = 'observatory-' + $data.commit
+Save-Record
+Test-Invocation 'wrong clean checkout' $false $verify 'checkout'
+$data.commit = $commit
+$data.name = "observatory-$commit"
+Save-Record
+$originalArchive = $archive
+$archive = Join-Path $base 'unsafe.zip'
+Copy-Item -LiteralPath $originalArchive -Destination $archive
+$zip = [IO.Compression.ZipFile]::Open($archive, 'Update')
+try { [void] $zip.CreateEntry('../escape') } finally { $zip.Dispose() }
+Save-Record
+Test-Invocation 'ZIP traversal' $false $verify 'extraction'
+$archive = $originalArchive
 $data.run = '104'
 $data.evidence = $data.evidence.Replace('/101/', '/104/')
 Save-Record
